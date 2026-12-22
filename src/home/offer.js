@@ -52,7 +52,7 @@ export function startOffer({ still }) {
     const a = ads[biz.field], k = sold++ % a.sales.length, [what, price] = a.sales[k];
     const li = make('li'), text = make('div');
     const img = make('img'); img.src = a.pics[k] || `/images/gen/${biz.field}-hero-800.webp`; img.alt = ''; img.width = 88; img.height = 88;
-    text.append(make('b', '', `${a.sold}: ${what}`), make('small', '', buyers[(sold * 3) % buyers.length]));
+    text.append(make('b', '', what), make('small', '', `${a.sold}, ${buyers[(sold * 3) % buyers.length].split(',')[0]}`));
     li.append(img, text, make('em', '', `+${plain(price)} ₪`));
     drops.prepend(li); while (drops.children.length > 6) drops.lastElementChild.remove();
     sum += price; roll(sum); again(till, 'is-bumped');

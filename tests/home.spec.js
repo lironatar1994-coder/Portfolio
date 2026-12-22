@@ -73,6 +73,20 @@ test('an order sent early still reaches the owner, and a name typed without the 
   expect(decodeURIComponent(await page.locator('.verse-end [data-wa]').getAttribute('href'))).toContain('נגריית דוד');
 });
 
+test('on a phone the client films are stories, and the first screen says what to do', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phones only');
+  await page.setViewportSize({ width: 360, height: 620 });
+  await page.goto('/');
+  await expect(page.getByText('כתבו את שם העסק, ותראו אותו הופך לאתר.')).toBeInViewport();
+  await expect(page.locator('.chips')).toBeInViewport();
+  await page.evaluate(() => { const e = document.querySelector('.proof-reel'); scrollTo(0, e.getBoundingClientRect().top + scrollY); });
+  await expect(page.locator('#panel-reuven .who')).toBeVisible();
+  await page.touchscreen.tap(80, 300);
+  await expect(page.locator('#panel-koral .who')).toBeVisible();
+  await page.touchscreen.tap(330, 300);
+  await expect(page.locator('#panel-reuven .who')).toBeVisible();
+});
+
 test('broken links in the address do not break the page', async ({ page }) => {
   const problems = watch(page);
   await page.goto(`/#b=${encodeURIComponent('א'.repeat(27) + '😀😀')}&f=constructor`);

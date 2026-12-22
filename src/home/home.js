@@ -74,6 +74,7 @@ talk.addEventListener('toggle', () => {
 const reel = $('.reel'), tabs = $$('[role=tab]');
 function pick(tab, focus) {
   tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(`#${t.getAttribute('aria-controls')}`).hidden = !on; });
+  tabs.forEach((t, n) => t.classList.toggle('is-past', n < tabs.indexOf(tab)));
   if (focus) tab.focus();
   centre(tab);
 }
@@ -90,6 +91,12 @@ tabs.forEach((tab, n) => {
   });
 });
 $$('.film-toggle', reel).forEach(b => b.addEventListener('click', hold));
+// On a phone the films are full-screen stories: a tap on the left goes on, a tap on the right goes back.
+$('.reel-panels').addEventListener('click', event => {
+  if (innerWidth >= 900 || event.target.closest('a, button')) return;
+  const now = tabs.findIndex(t => t.tabIndex === 0), step = event.clientX > innerWidth * .66 ? -1 : 1;
+  rest(); pick(tabs[(now + step + tabs.length) % tabs.length]); run();
+});
 new IntersectionObserver(([e]) => { e.isIntersecting ? run() : rest(); }, { threshold: .35 }).observe(reel);
 
 const sum = $('[data-count]');

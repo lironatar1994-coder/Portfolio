@@ -46,7 +46,7 @@ export function homePage({ studio, title, description, head, hash, media }) {
   <div class="opening">
     <div class="open-copy">
       <h1 id="hero-title"><span>הצורך שלכם. החזון שלכם.</span><span>היכולת שלנו.</span></h1>
-      <p>בניית אתרים ומערכות לעסקים. כתבו את שם העסק, ותראו אותו הופך לאתר.</p>
+      <p><span class="at-desk">בניית אתרים ומערכות לעסקים. </span>כתבו את שם העסק, ותראו אותו הופך לאתר.</p>
     </div>
     <div class="name-space"><p class="name-plain" aria-hidden="true"></p></div>
     <form class="label" autocomplete="off">
@@ -76,7 +76,7 @@ ${talkSection({ studio, wa, asks, icon: i })}
   <div class="verse"><h2>הצורך שלכם.</h2></div>
   <div class="verse"><h2>החזון שלכם.</h2></div>
   <div class="verse verse-end is-on"><h2 id="contact-title">היכולת שלנו.</h2>
-    <p><b data-biz-line>העסק שלכם</b> עולה לאוויר. שיחת היכרות קצרה, בלי עלות.</p>
+    <p><b data-biz-line>העסק שלכם</b> עולה לאוויר. שיחה קצרה, בלי עלות.</p>
     <div class="end-act"><a class="btn" href="${wa}" ${newTab} data-wa>${i.chat} לכתוב בוואטסאפ</a><a class="call" href="tel:${studio.tel}"><span>או בטלפון</span> <bdi>${studio.phone}</bdi></a></div>
     <button type="button" class="share" hidden>${i.link}<span>להעתיק קישור לסקיצה של <b data-biz></b></span></button></div>
 </div></section>

@@ -12,7 +12,7 @@ export function reelSection({ media, film, icon }) {
   return `<section class="proof-reel" id="work" aria-labelledby="work-title">
   <h2 id="work-title">וזה כבר באוויר.</h2>
   <div class="reel">
-    <div class="reel-panels">${shown.map((p, n) => `<div class="panel" role="tabpanel" id="panel-${p.slug}" aria-labelledby="tab-${p.slug}"${n ? ' hidden' : ''}>${picture(p)}<div class="panel-copy"><h3>${p.brief || p.line}</h3><span class="whose">${p.tag}</span><a class="more" href="/work/${p.slug}/" aria-label="על הפרויקט ${p.name}">על הפרויקט</a><a class="btn" href="${p.url}" ${newTab} aria-label="להיכנס לאתר של ${p.name}, נפתח בחלון חדש">להיכנס ${icon.out}</a></div></div>`).join('')}</div>
+    <div class="reel-panels">${shown.map((p, n) => `<div class="panel" role="tabpanel" id="panel-${p.slug}" aria-labelledby="tab-${p.slug}"${n ? ' hidden' : ''}>${picture(p)}<div class="panel-copy"><b class="who" aria-hidden="true">${p.name}</b><h3>${p.brief || p.line}</h3><span class="whose">${p.tag}</span><a class="more" href="/work/${p.slug}/" aria-label="על הפרויקט ${p.name}">על הפרויקט</a><a class="btn" href="${p.url}" ${newTab} aria-label="להיכנס לאתר של ${p.name}, נפתח בחלון חדש">להיכנס ${icon.out}</a></div></div>`).join('')}</div>
     <div class="reel-tabs" role="tablist" aria-label="עבודות">${shown.map((p, n) => `<button type="button" role="tab" id="tab-${p.slug}" aria-controls="panel-${p.slug}" aria-selected="${!n}" tabindex="${n ? -1 : 0}"><b>${p.name}</b></button>`).join('')}</div>
   </div>
 </section>`;

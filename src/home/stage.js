@@ -124,13 +124,15 @@ export function startStage({ fields, still }) {
   }
 
   /* ---------- the choreography ---------- */
-  let W = 0, H = 0, small = false, p = 0, visible = true, born = 0, slow = 0, last = 0, ran = false;
+  // H is the whole pinned screen. S is the part a phone shows while its browser bar is open.
+  const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh'; theatre.append(probe);
+  let W = 0, H = 0, S = 0, small = false, p = 0, visible = true, born = 0, slow = 0, last = 0, ran = false;
   function measure() {
-    W = theatre.clientWidth; H = theatre.clientHeight; small = W < 900;
+    W = theatre.clientWidth; H = theatre.clientHeight; S = Math.min(H, probe.offsetHeight || H); small = W < 900;
     loom?.size(); paint(true);
   }
   function phoneRect() {
-    if (small) { const top = Math.max(132, H * .185); return { x: 16, y: top, w: W - 32, h: H - top - 18, r: 30 }; }
+    if (small) { const top = Math.max(124, S * .185); return { x: 16, y: top, w: W - 32, h: S - top - 14, r: 30 }; }
     const h = Math.min(H * .84, 800), w = Math.min(h * .49, 392);
     return { x: W * .915 - w, y: (H - h) / 2 + 18, w, h, r: 44 };
   }
@@ -149,7 +151,7 @@ export function startStage({ fields, still }) {
     opening.inert = talk < .4; opening.style.visibility = talk <= 0 ? 'hidden' : 'visible';
     if (before !== p || force) {
       const r = phoneRect();
-      frame.style.width = `${mix(W, r.w, m)}px`; frame.style.height = `${mix(H - 64, r.h, m)}px`;
+      frame.style.width = `${mix(W, r.w, m)}px`; frame.style.height = `${mix(S - 64, r.h, m)}px`;
       frame.style.transform = `translate(${mix(0, r.x, m)}px,${mix(0, r.y, m)}px)`;
       frame.style.setProperty('--r', `${mix(0, r.r, m)}px`); frame.style.setProperty('--bezel', `${small ? mix(0, 5, m) : mix(0, 11, m)}px`);
       theatre.style.setProperty('--m', m);

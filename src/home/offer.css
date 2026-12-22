@@ -1,7 +1,7 @@
 /* "Want an ad? Here is yours." Five full-screen scenes woven over each other. Joined to home.css by the build. */
-.wall{height:calc((var(--scenes) + .55)*110vh);height:calc((var(--scenes) + .55)*110svh)}
-.wall-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.scene{--in:0%;--rib:calc(100vh/11);position:absolute;inset:0;visibility:hidden;display:flex;flex-direction:column;gap:clamp(14px,3.4vh,38px);padding:clamp(24px,6vh,64px) var(--gut) clamp(22px,5vh,54px);background:var(--bg);color:var(--fg);
+.wall{height:calc((var(--scenes) + .55)*110vh);height:calc((var(--scenes) + .55)*110lvh)}
+.wall-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
+.scene{--in:0%;--rib:calc(100vh/11);position:absolute;inset:0;visibility:hidden;display:flex;flex-direction:column;gap:clamp(14px,3.4vh,38px);padding:clamp(24px,6vh,64px) var(--gut) calc(clamp(22px,5vh,54px) + var(--bar));background:var(--bg);color:var(--fg);
   -webkit-mask:linear-gradient(#000 50.2%,transparent 0) 100% 0/var(--in) var(--rib) repeat-y,linear-gradient(transparent 49.8%,#000 0) 0 0/var(--in) var(--rib) repeat-y;
   mask:linear-gradient(#000 50.2%,transparent 0) 100% 0/var(--in) var(--rib) repeat-y,linear-gradient(transparent 49.8%,#000 0) 0 0/var(--in) var(--rib) repeat-y}
 .scene.is-in{visibility:visible}
@@ -40,7 +40,7 @@
 .is-on .strips div:nth-child(2){animation-delay:.09s}.is-on .strips div:nth-child(3){animation-delay:.18s}.is-on .strips div:nth-child(4){animation-delay:.27s}
 @keyframes drop{from{transform:translateY(-101%)}}
 @keyframes lift{from{transform:translateY(101%)}}
-.shot .line{position:absolute;z-index:2;inset-inline:var(--gut);bottom:5vh;color:#fff;font:700 clamp(54px,min(12.4vw,25vh),230px)/.9 var(--head);letter-spacing:-.06em;text-wrap:balance}
+.shot .line{position:absolute;z-index:2;inset-inline:var(--gut);bottom:calc(5vh + var(--bar));color:#fff;font:700 clamp(54px,min(12.4vw,25vh),230px)/.9 var(--head);letter-spacing:-.06em;text-wrap:balance}
 .is-on .line{animation:slam .5s .12s cubic-bezier(.15,.9,.25,1) both}
 @keyframes slam{from{opacity:0;transform:translateY(.45em) scale(1.12)}}
 .card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:18vh var(--gut) 6vh;background:var(--ad);color:var(--ad-ink);text-align:center}
@@ -49,7 +49,7 @@
 .is-on .card b{animation:stamp .55s cubic-bezier(.15,.9,.25,1) both}
 .is-on .card span{animation:pop .5s .45s var(--ease) both}
 @keyframes stamp{from{opacity:0;transform:scale(1.9)}}
-.n-ad .film-toggle{top:auto;bottom:22px;inset-inline-end:22px;z-index:3;opacity:.8}
+.n-ad .film-toggle{top:auto;bottom:calc(22px + var(--bar));inset-inline-end:22px;z-index:3;opacity:.8}
 
 /* sales that keep coming in */
 .n-sell{--bg:#a8401c;--fg:#fff8ec}
@@ -134,7 +134,7 @@
   .ask-line h2{font-size:clamp(42px,13.4vw,64px)}
   .ask-line .btn{min-height:48px;padding:0 15px;font-size:16.5px}
   .n-ad .ask-line h2{font-size:clamp(38px,11.4vw,56px)}
-  .shot .line{font-size:clamp(60px,19vw,92px);bottom:11vh}
+  .shot .line{font-size:clamp(60px,19vw,92px);bottom:calc(11vh + var(--bar))}
   .strips{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
   .shot-wide>img{object-position:24% 50%}
   .sell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
@@ -148,7 +148,7 @@
   .crm h3{font-size:17px;margin-bottom:9px}
   .crm ul{gap:7px}
   .crm li button{padding:8px 11px}.crm li b{font-size:17px}.crm li small{font-size:15.5px}
-  .crm-sum{justify-content:space-between;gap:12px;font-size:17px}
+  .crm-sum{gap:8px;font-size:17px}.crm-sum span{margin-inline-end:auto}
   .yarn{display:none}
   .auto{justify-items:stretch;align-items:stretch;gap:14px}
   .auto ol{width:auto;aspect-ratio:auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding-inline-start:52px}
@@ -161,4 +161,5 @@
   .auto li b{font-size:19px}.auto li span{font-size:16px}
   .auto .again{justify-self:center}
   .word{font-size:clamp(44px,14vw,70px)}
+  .flash::after{background:linear-gradient(rgb(5 12 26/.94),rgb(5 12 26/.7) 13%,transparent 27%,transparent 54%,rgb(5 12 26/.94) 76%,rgb(5 12 26))}
 }

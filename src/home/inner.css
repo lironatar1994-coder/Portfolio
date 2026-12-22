@@ -30,6 +30,9 @@
 .ask p{margin-top:18px;max-width:44ch;font-size:clamp(18px,1.5vw,22px)}
 .ask .call{text-decoration-color:#fff}.ask :focus-visible{outline-color:#fff}
 @media (max-width:899px){
+  .page-head{padding-block:26px 30px}
+  .prose{padding-block:40px 60px}
+  .case-films:not(.is-one) .film-wide{display:none}
   .case-films{grid-template-columns:1fr;gap:34px}
   .case-films .film-tall{width:min(100%,330px);margin-inline:auto}
   .rows li{grid-template-columns:1fr;gap:8px}
