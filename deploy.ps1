@@ -31,8 +31,9 @@ try {
     if ($Target -eq 'Prod') {
         if (@(Run git @('status', '--porcelain', '--untracked-files=no')).Count) { throw 'Prod requires no tracked working-tree changes; use All to commit and push changes.' }
     } else {
-        $paths = @('src','public','dist','scripts','tests','docs','package.json','package-lock.json','playwright.config.js','README.md','PRODUCT.md','DESIGN.md','deploy.ps1','.gitignore','.gitattributes')
+        $paths = @('src','public','scripts','tests','docs','package.json','package-lock.json','playwright.config.js','README.md','PRODUCT.md','DESIGN.md','deploy.ps1','.gitignore','.gitattributes')
         Run git (@('add', '--') + @($paths | Where-Object { Test-Path -LiteralPath $_ }))
+        Run git @('add', '-u', '--', 'dist')   # dist is ignored; only the files Git already follows are refreshed
         if (@(Run git @('diff', '--cached', '--name-only')).Count) { Run git @('commit', '-m', $CommitMessage) }
         Run git @('push', '-u', 'origin', 'HEAD:main')
     }
