@@ -218,7 +218,7 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .verse.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .7s .12s,transform .9s var(--ease) .12s,visibility 0s}
 .verse h2{font-size:clamp(58px,min(7.6vw,15vh),132px);line-height:.95;letter-spacing:-.05em}
 .verse-end h2{font-size:clamp(62px,min(11vw,21vh),200px)}
-.sky[data-on='1'] .verse{color:#fff}
+.sky:is([data-on='1'],[data-on='-1']) .verse{color:#fff}
 .verse-end h2{overflow-wrap:anywhere}
 .verse-end h2 span{color:var(--dye)}
 .end-act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;margin-top:28px}

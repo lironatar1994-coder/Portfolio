@@ -77,6 +77,8 @@ export function startOffer({ still }) {
     const after = li.getBoundingClientRect(), x = before.left - after.left, y = before.top - after.top;
     li.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x / 2}px,${y / 2 - 14}px) rotate(-2.5deg)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3,.8,.3,1)' });
   });
+  const start = columns.map(ul => [...ul.children]);
+  const restart = () => { if (columns.slice(0, 3).some(ul => ul.children.length)) return; start.forEach((people, k) => columns[k].append(...people)); tally(); };
   const advance = () => { const from = [columns[2], columns[1], columns[0]].find((ul, k) => ul.children.length > (k === 2 || !columns[0].children.length ? 0 : 1)); if (from) press($('button', from.lastElementChild)); };
 
   /* ---------- the automation ---------- */
@@ -87,13 +89,14 @@ export function startOffer({ still }) {
   /* ---------- anything else: films flash by ---------- */
   const any = $('.n-any', root), flashes = $$('.flash > div', any), word = $('.word', any);
   let at = 0;
-  const film = (n, on) => { const v = $('video', flashes[n]); if (!v) return; if (!on) { v.pause(); return; } if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); };
+  const source = v => innerWidth < 900 && v.dataset.tall ? v.dataset.tall : v.dataset.src;
+  const film = (n, on) => { const v = $('video', flashes[n]); if (!v) return; if (!on) { v.pause(); return; } if (!v.src) v.src = source(v); v.play().catch(() => {}); };
   function flash() {
     flashes[at].classList.remove('is-on'); film(at, false);
     at = (at + 1) % flashes.length;
     flashes[at].classList.add('is-on'); film(at, true);
     word.textContent = flashes[at].dataset.word; again(word, 'is-in');
-    const next = $('video', flashes[(at + 1) % flashes.length]); if (!next.src) { next.preload = 'auto'; next.src = next.dataset.src; }
+    const next = $('video', flashes[(at + 1) % flashes.length]); if (!next.src) { next.preload = 'auto'; next.src = source(next); }
   }
 
   /* ---------- who runs when ---------- */
@@ -108,14 +111,12 @@ export function startOffer({ still }) {
   const begin = {
     [AD]: () => play(AD, [...beats, ...beats, ...beats, 0], k => cut(k % 4 && k < 12 ? k % 4 : k < 12 ? 0 : 3)),
     [SELL]: () => { reset(); play(SELL, rush, sale); },
-    [CRM]: () => play(CRM, [900, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 0], advance),
+    [CRM]: () => { restart(); play(CRM, [900, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 0], advance); },
     [AUTO]: () => play(AUTO, [5200, 5200, 5200, 0], fire),
     [ANY]: () => { film(at, true); play(ANY, 1700, k => { if (k) flash(); }); },
   };
-  const once = new Set();
   function enter(n) {
     if (held.has(n) || touched.has(n) || timers.has(n) || (still && n !== ANY && n !== AD)) return;
-    if (n === CRM) { if (once.has(n)) return; once.add(n); }
     begin[n]();
   }
   function leave(n) { clearTimeout(timers.get(n)); timers.delete(n); if (n === ANY) film(at, false); }

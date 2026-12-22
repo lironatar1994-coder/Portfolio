@@ -242,8 +242,8 @@ export function createLoom(canvas, { font = "700 100px 'Miriam Libre'", nameArea
     text = text.replace(/\s+/g, ' ').trim();
     if (text === s.text || !s.now) { s.text = text; return; }
     s.text = text;
-    // Freeze whatever is on the cloth right now, so fast typing never jumps.
-    if (s.mix < 1) { const seen = new Uint8Array(s.now.length); const cut = s.mix; for (let i = 0; i < seen.length; i++) { const r = i / s.cols | 0; const order = Math.min(1, Math.max(0, (r - s.box[0]) / Math.max(1, s.box[1] - s.box[0]))) * .9; seen[i] = order < cut ? s.now[i] : s.before[i]; } s.before = seen; } else s.before = s.now;
+    // A new letter finishes the ones before it at once, so the name grows letter by letter however fast it is typed.
+    s.before = s.now;
     const old = s.box; s.now = draw(text);
     s.box = text ? [Math.min(old[0], s.box[0]), Math.max(old[1], s.box[1])] : old;
     s.mix = 0; s.mixFrom = performance.now(); s.mixMs = ms;

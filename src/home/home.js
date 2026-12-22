@@ -46,11 +46,11 @@ share.addEventListener('click', async () => {
 });
 
 /* ---------- header: steps aside during the show, returns when scrolling up ---------- */
-const bar = $('#top-bar'), act = $('.act'), rise = $('.rise');
+const bar = $('#top-bar'), act = $('.act'), show = $('.needs'), rise = $('.rise');
 let lastY = scrollY;
 function header() {
   const y = scrollY, h = innerHeight, inAct = y < act.offsetTop + act.offsetHeight - h * .5;
-  const inSky = y > rise.offsetTop - 80;
+  const inSky = y > rise.offsetTop - 80 || (!still && y > show.offsetTop - 80 && y < show.offsetTop + show.offsetHeight - h);
   const away = !bar.contains(document.activeElement) && (inAct ? !still && y > h * .06 : y > lastY + 2 ? true : y < lastY - 2 ? false : bar.classList.contains('is-away'));
   bar.classList.toggle('is-away', away || inSky); bar.classList.toggle('is-solid', !inAct); lastY = y;
 }

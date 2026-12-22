@@ -93,7 +93,7 @@ export function startStage({ fields, still }) {
     name = cut(input.value.replace(/\s+/g, ' ').trimStart());
     typed = !!name.trim();
     if (!chose) { const g = guess(name); if (g) setField(g); }
-    weave(name, { ms: 460 });
+    weave(name, { ms: 240 });
   });
   form.addEventListener('change', event => { if (event.target.name === 'field') { setField(event.target.value, { byHand: true }); if (!typed && document.activeElement !== input) weave(fields[field].demo, { ms: 900 }); } });
   form.addEventListener('submit', event => {
