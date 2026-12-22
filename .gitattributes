@@ -1,0 +1,2 @@
+# The server builds dist itself. Leaving it out of the release archive keeps pages from older versions out of the site.
+dist export-ignore

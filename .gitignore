@@ -72,3 +72,10 @@ credentials.json
 next-env.d.ts
 .DS_Store
 Thumbs.db
+
+# The homepage films are part of the site.
+!public/media/*.mp4
+docs/qa/test-results*/
+# Recordings that were made but are not used on the site.
+public/media/yomuledet-*
+public/media/alenuad-*

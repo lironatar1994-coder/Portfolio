@@ -1,0 +1,62 @@
+/* One screen of real work, one screen of price and questions. Joined to home.css by the build. */
+
+/* a long capture that travels by itself, where there is no film yet */
+.pan img{animation:pan 16s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes pan{0%,8%{object-position:50% 0}92%,100%{object-position:50% 100%}}
+
+.proof-reel{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:clamp(24px,5vh,56px) var(--gut) clamp(18px,3.4vh,36px);background:var(--white)}
+.proof-reel h2{font-size:clamp(46px,min(8vw,15vh),140px);line-height:.95;letter-spacing:-.05em;margin-bottom:clamp(12px,2.6vh,28px)}
+.reel{flex:1;display:flex;flex-direction:column;min-height:0}
+.reel-panels{flex:1;display:grid;min-height:0}
+.panel{display:flex;flex-direction:column;min-height:0}
+.panel[hidden]{display:none}
+.panel .film{flex:1;min-height:min(46vh,60vw);border-radius:10px}
+.panel .film img,.panel .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.panel-copy{display:flex;align-items:center;gap:8px 24px;padding:14px 0}
+.panel-copy h3{font:700 clamp(23px,2.2vw,36px)/1.1 var(--head);letter-spacing:-.035em}
+.panel-copy .whose{flex:1}
+.panel-copy .btn{min-height:50px}
+.reel-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px}
+.reel-tabs button{position:relative;min-height:54px;padding:12px 0 0;border:0;background:none;color:var(--mid);text-align:start;cursor:pointer;transition:color .25s}
+.reel-tabs b{font:700 clamp(17px,1.5vw,23px)/1.1 var(--head);letter-spacing:-.03em}
+.reel-tabs button::before,.reel-tabs button::after{content:'';position:absolute;top:0;inset-inline-start:0;width:100%;height:4px;border-radius:2px;background:var(--line)}
+.reel-tabs button::after{width:0;background:var(--dye)}
+.reel-tabs button:hover,.reel-tabs [aria-selected=true]{color:var(--ink)}
+.reel-tabs [aria-selected=true]::after{width:100%}
+.reel.is-running [aria-selected=true]::after{animation:fill 7.5s linear}
+@keyframes fill{from{width:0}}
+
+.talk{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);min-height:92vh;min-height:92svh}
+.talk-price{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:70px var(--gut);background:var(--dye);color:#fff}
+.talk-price :focus-visible{outline-color:#fff}
+.talk-price h2{font-size:clamp(28px,3.2vw,50px)}
+.talk-price .sum{font:700 clamp(84px,min(13.5vw,28vh),232px)/.95 var(--head);letter-spacing:-.065em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.talk-price .sum small{font-size:.52em;letter-spacing:0}
+.talk-price p:not(.sum){margin:18px 0 24px;font-size:clamp(18px,1.5vw,22px)}
+.talk-chat{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:70px clamp(18px,5vw,90px);background:#e6eef8}
+.talk-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:18px}
+.talk-top span{color:var(--mid)}
+.talk-chat summary{display:block;width:fit-content;max-width:88%;padding:12px 18px;border-radius:18px;border-start-start-radius:4px;background:#fff;font-weight:700;font-size:19px;line-height:1.3;cursor:pointer;list-style:none;transition:background .25s,color .25s,transform .3s var(--ease)}
+.talk-chat summary::-webkit-details-marker{display:none}
+.talk-chat summary:hover{transform:translateX(-5px)}
+.talk-chat [open] summary{background:var(--ink);color:#fff}
+.talk-chat details p{width:fit-content;max-width:88%;margin:9px 0 6px;margin-inline-start:auto;padding:12px 18px;border-radius:18px;border-end-end-radius:4px;background:#bfe0cf;font-size:19px;line-height:1.4;transform-origin:0 0;animation:pop .45s var(--ease)}
+
+.talk-top span{display:flex;align-items:center;gap:8px}
+.talk-top span::before{content:'';width:10px;height:10px;border-radius:50%;background:#1c9c62;animation:beat 1.6s infinite}
+.btw{width:fit-content;max-width:88%;margin-top:14px;margin-inline-start:auto;padding:14px 20px;border-radius:18px;border-end-end-radius:4px;background:var(--dye);color:#fff;font-size:20px;font-weight:700;line-height:1.35;animation:pop .5s var(--ease)}
+.btw a{color:#fff;text-underline-offset:4px}
+.is-waiting .btw{visibility:hidden;animation:none}
+
+@media (max-width:899px){
+  .proof-reel{padding-inline:0}
+  .proof-reel h2,.panel-copy{padding-inline:var(--gut)}
+  .panel .film{border-radius:0;min-height:56vh}
+  .panel-copy{flex-wrap:wrap}.panel-copy h3{flex:1 0 100%}
+  .reel-tabs{grid-auto-columns:auto;gap:18px;overflow-x:auto;scrollbar-width:none;padding-inline:var(--gut)}
+  .reel-tabs::-webkit-scrollbar{display:none}
+  .reel-tabs button{white-space:nowrap}.reel-tabs b{font-size:20px}
+  .talk{grid-template-columns:minmax(0,1fr);min-height:0}
+  .talk-price,.talk-chat{padding-block:60px}
+  .talk-chat summary,.talk-chat details p{font-size:18px}
+}

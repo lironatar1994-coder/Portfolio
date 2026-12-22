@@ -3,7 +3,7 @@ param(
     [string]$CommitMessage = 'Update LAwebs portfolio',
     [ValidateSet('All', 'GitHub', 'Prod', 'Check')][string]$Target = 'All',
     [string]$SSHHost = 'root@vee-app.co.il',
-    [string]$Origin = '',
+    [string]$Origin = 'https://github.com/lironatar1994-coder/Portfolio.git',
     [string]$SiteOrigin = 'https://lawebs.co.il',
     [switch]$SkipChecks
 )
@@ -31,7 +31,7 @@ try {
     if ($Target -eq 'Prod') {
         if (@(Run git @('status', '--porcelain', '--untracked-files=no')).Count) { throw 'Prod requires no tracked working-tree changes; use All to commit and push changes.' }
     } else {
-        $paths = @('src','public','dist','scripts','tests','docs','package.json','package-lock.json','playwright.config.js','README.md','PRODUCT.md','DESIGN.md','deploy.ps1','.gitignore')
+        $paths = @('src','public','dist','scripts','tests','docs','package.json','package-lock.json','playwright.config.js','README.md','PRODUCT.md','DESIGN.md','deploy.ps1','.gitignore','.gitattributes')
         Run git (@('add', '--') + @($paths | Where-Object { Test-Path -LiteralPath $_ }))
         if (@(Run git @('diff', '--cached', '--name-only')).Count) { Run git @('commit', '-m', $CommitMessage) }
         Run git @('push', '-u', 'origin', 'HEAD:main')

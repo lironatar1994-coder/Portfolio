@@ -9,10 +9,10 @@ web
 Prospective Israeli business clients comparing website design and development studios, often visiting on a phone.
 
 ## Product Purpose
-Demonstrate LA Webs' design and development quality through an exceptional portfolio and verified real websites. Help visitors explore work and start a project conversation.
+Sell projects worth thousands of shekels by building something for the visitor on the spot, then proving it with verified real work. Help visitors explore work and start a project conversation.
 
 ## Capabilities and Constraints
-Hebrew only, RTL. Studio positioning rather than a personal freelancer portfolio. Hard-coded showcases, no admin panel. Responsive mobile and desktop. Real production projects from the user's GitHub account. No fabricated testimonials, awards, commercial performance metrics, team sizes, or client outcomes.
+Hebrew only, RTL. The studio is LA webs, and Liron Atar is named as the person behind it (decided 22 December 2026: visitors should think "this person can do many things, they can do our work"). Hard-coded showcases, no admin panel. Responsive mobile and desktop. Real production projects from the user's GitHub account. No fabricated testimonials, awards, commercial performance metrics, team sizes, or client outcomes.
 
 ## Brand Commitments
 The user confirmed the studio name LA Webs. The user delegated reference research, selection, design planning, and the build. The design must be visually exceptional and focus on the work.

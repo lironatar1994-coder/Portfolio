@@ -1,0 +1,46 @@
+/* The instant site's shell and its ordering sheet. A field sets the --f-* variables on .s-<id> and the sheet follows. */
+.site{
+  --f-bg:#fff;--f-ink:#111;--f-line:rgb(0 0 0/.14);--f-go:#111;--f-go-ink:#fff;--f-font:'Assistant',sans-serif;--f-head:var(--f-font);--f-radius:10px;
+  position:relative;width:100%;height:100%;overflow:hidden;container:site/size;direction:rtl;text-align:start;
+  font-family:var(--f-font);font-size:16px;line-height:1.45;color:var(--f-ink);background:var(--f-bg);-webkit-font-smoothing:antialiased;
+}
+.site *,.site *::before,.site *::after{box-sizing:border-box}
+.site :where(h2,h3,p,ul,li,figure){margin:0;padding:0;list-style:none}
+:where(.site) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+.site a{color:inherit;text-decoration:none}
+.site img{display:block}
+.site .i{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.site :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+.flow{position:absolute;z-index:20;inset-block:auto 0;inset-inline:0;max-height:94%;display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;color:var(--f-ink);background:var(--f-bg);border-radius:var(--f-radius) var(--f-radius) 0 0;box-shadow:0 -20px 60px rgb(5 15 35/.34);animation:flow-in .42s cubic-bezier(.2,.9,.25,1)}
+.flow[hidden]{display:none}
+@keyframes flow-in{from{transform:translateY(101%)}}
+.flow-head{display:flex;align-items:center;gap:10px}
+.flow-head h3{flex:1;font-family:var(--f-head);font-size:22px;line-height:1.15;font-weight:700}
+.flow-close,.flow-back{display:grid;place-items:center;width:40px;height:40px;margin:-6px;border-radius:50%}
+.flow-items{display:grid;gap:6px;overflow:auto;min-height:0}
+.flow-item{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:7px 8px;border-radius:calc(var(--f-radius)*.7);box-shadow:inset 0 0 0 1px var(--f-line);transition:box-shadow .2s,background .2s}
+.flow-item img{width:46px;height:46px;object-fit:cover;border-radius:calc(var(--f-radius)*.5)}
+.flow-item span{flex:1;display:grid;line-height:1.25}
+.flow-item b{font-weight:700}.flow-item small{opacity:.72;font-size:13.5px}
+.flow-item em{font-style:normal;font-weight:600;font-size:15px;white-space:nowrap}
+.flow-item i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--f-line);font-style:normal;font-weight:700;font-size:14px}
+.flow-item.is-on{box-shadow:inset 0 0 0 2px var(--f-go)}
+.flow-item.is-on i{background:var(--f-go);color:var(--f-go-ink);box-shadow:none}
+.flow-when{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow:auto;min-height:0}
+.flow-slot{display:grid;gap:1px;min-height:56px;padding:9px 13px;align-content:center;border-radius:calc(var(--f-radius)*.7);box-shadow:inset 0 0 0 1px var(--f-line);line-height:1.25}
+.flow-slot small{opacity:.72}
+.flow-slot.is-on{background:var(--f-go);color:var(--f-go-ink);box-shadow:none}
+.flow-go{min-height:52px;padding:0 20px;border-radius:calc(var(--f-radius)*.8);background:var(--f-go)!important;color:var(--f-go-ink)!important;font-weight:700!important;text-align:center!important;transition:opacity .2s}
+.flow-go:disabled{opacity:.38;cursor:default}
+.flow-sent{display:grid;gap:10px;justify-items:start;padding-bottom:6px}
+.flow-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:var(--f-go);box-shadow:inset 0 0 0 2px var(--f-go);font-size:22px;transition:background .3s,color .3s}
+.flow-sent.is-ok .flow-mark{background:var(--f-go);color:var(--f-go-ink)}
+.flow-sent p{font-size:18px;font-weight:600;line-height:1.35}
+.flow-sent ul{display:grid;gap:3px;opacity:.8}
+@container site (min-width:700px){
+  .flow{inset-block:0;inset-inline:auto 0;width:min(400px,42cqw);max-height:none;border-radius:0;padding:28px 26px;box-shadow:30px 0 80px rgb(5 15 35/.36);animation-name:flow-side}
+  .flow-go{margin-top:auto}
+  @keyframes flow-side{from{transform:translateX(-101%)}}
+}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
