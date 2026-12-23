@@ -69,6 +69,8 @@ export async function build() {
   await write('/about/', inner.aboutPage(...texts.about));
   for (const l of legalPages(studio)) await write(`/${l.path}/`, inner.legalPage(l));
   await write('/404.html', inner.notFound());
+  // The game was called KAID until 23 December 2026: its old project page leads to the new one.
+  await write('/work/kaid/', '<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://lawebs.co.il/work/shay/"><meta http-equiv="refresh" content="0;url=/work/shay/"><title>SHAY | LA webs</title></head><body><h1>SHAY</h1><p><a href="/work/shay/">לעמוד המשחק</a></p></body></html>');
   // Libi Diamonds' site was switched off (it answers 410), so its project page now leads to the work itself.
   await write('/work/libi/', '<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/#work"><title>העבודות | LA webs</title></head><body><h1>העבודות של LA webs</h1><p><a href="/">לעמוד הבית</a></p></body></html>');
 

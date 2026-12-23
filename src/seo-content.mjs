@@ -68,4 +68,4 @@ export const projectSearchTitles = {
   pizza: 'פיתוח מערכת הזמנות לפיצרייה: הדגמת Pizza | LA webs',
 };
 
-export const projectService = {koral:'web-apps',miryam:'websites',pinhas:'websites',reuven:'catalogs',sos:'landing-pages',seder:'web-apps',pdf:'web-apps',pizza:'web-apps',kaid:'web-apps',bestpresent:'web-apps',alenu:'web-apps'};
+export const projectService = {koral:'web-apps',miryam:'websites',pinhas:'websites',reuven:'catalogs',sos:'landing-pages',seder:'web-apps',pdf:'web-apps',pizza:'web-apps',shay:'web-apps',bestpresent:'web-apps',alenu:'web-apps'};

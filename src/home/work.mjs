@@ -32,7 +32,7 @@ export const clients = [
 
 export const products = [
   {
-    slug: 'kaid', brief: 'משחק לשני שחקנים, ישר בדפדפן.', act: 'לשחק', name: 'KAID', tag: 'משחק של הסטודיו, בפיתוח', url: 'https://lawebs.co.il/kaid/', kind: 'משחק תלת־ממד בדפדפן',
+    slug: 'shay', brief: 'משחק לשני שחקנים, ישר בדפדפן.', act: 'לשחק', name: 'SHAY', tag: 'משחק של הסטודיו, בפיתוח', url: 'https://lawebs.co.il/shay/', kind: 'משחק תלת־ממד בדפדפן',
     text: 'ארבעה לוחמים, ארבעה פרקים ומשחק לשניים דרך האינטרנט. נפתח בקישור, בלי להתקין כלום. מי שבונה את זה יודע לבנות גם את המערכת שלכם.',
   },
   {

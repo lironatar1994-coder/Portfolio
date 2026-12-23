@@ -173,7 +173,7 @@ test('without scripts the work, the prices and the contact are all readable', as
 
 test('project and service pages carry the new design and lead somewhere', async ({ page }) => {
   const problems = watch(page);
-  for (const path of ['/work/reuven/', '/work/kaid/', '/work/sos/', '/services/', '/services/web-apps/', '/about/', '/privacy/']) {
+  for (const path of ['/work/reuven/', '/work/shay/', '/work/sos/', '/services/', '/services/web-apps/', '/about/', '/privacy/']) {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'נדבר על הפרויקט שלכם' })).toBeVisible();

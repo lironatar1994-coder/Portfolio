@@ -6,7 +6,7 @@
 const newTab = 'target="_blank" rel="noopener noreferrer"';
 
 /** What flashes by in the last scene: [word, film]. Only films that exist are used. */
-const anything = [['משחק', 'kaid'], ['אתר מתנה', 'bestpresent'], ['מערכת הזמנות', 'pizza'], ['עורך מסמכים', 'pdf'], ['שירות שלם', 'alenu'], ['אפליקציה', 'seder']];
+const anything = [['משחק', 'shay'], ['אתר מתנה', 'bestpresent'], ['מערכת הזמנות', 'pizza'], ['עורך מסמכים', 'pdf'], ['שירות שלם', 'alenu'], ['אפליקציה', 'seder']];
 
 export function offerSection({ wa, icon, media }) {
   const ask = (id, question, want, words = '') => `<header class="ask-line"><h2 id="n-${id}">${question}</h2>${words}<a class="btn" href="${wa}" ${newTab} data-wa data-want="${want}" aria-label="רוצים ${want}? לשיחה בוואטסאפ, נפתח בחלון חדש">רוצים כזה</a></header>`;

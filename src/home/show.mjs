@@ -5,7 +5,7 @@ import { clients, products } from './work.mjs';
 const newTab = 'target="_blank" rel="noopener noreferrer"';
 
 export function reelSection({ media, film, icon }) {
-  const own = products.filter(p => ['kaid', 'bestpresent'].includes(p.slug) && media[`${p.slug}-wide`]);
+  const own = products.filter(p => ['shay', 'bestpresent'].includes(p.slug) && media[`${p.slug}-wide`]);
   const shown = [...clients, ...own];
   // Phones get the phone recording. A project without a film shows its whole page travelling past.
   const picture = p => film(p.slug, 'wide', `${p.name}: בשימוש`, { tall: !!media[`${p.slug}-tall`] }) || `<div class="film film-wide pan"><picture><source media="(max-width:899px)" srcset="/images/${p.slug}-mobile-full.webp"><img src="/images/${p.slug}-desktop-full.webp" width="1440" height="3400" alt="${p.name}" loading="lazy" decoding="async"></picture></div>`;
