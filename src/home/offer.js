@@ -1,6 +1,7 @@
 // Runs the five scenes. Each starts by itself when it fills the screen; the first real touch hands it to the visitor.
 // Nothing pressed here is sent anywhere.
 import { ads, buyers } from './ads.js';
+import { tell } from './tell.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,19 +44,19 @@ export function startOffer({ still }) {
     ad.style.setProperty('--ad', a.bg); ad.style.setProperty('--ad-ink', a.fg);
     shots[still ? 3 : 0].classList.add('is-on');
   }
-  const cut = n => { shots.forEach((s, k) => s.classList.toggle('is-on', k === n)); };
+  const cut = n => { tell('cut', { n }); shots.forEach((s, k) => s.classList.toggle('is-on', k === n)); };
 
   /* ---------- sales that keep coming in ---------- */
   const sell = $('.sell', root), drops = $('.drops', sell), till = $('.till', sell), roll = roller($('output', till), 0);
   let sum = 0, sold = 0;
-  function sale() {
+  function sale(event) {
     const a = ads[biz.field], k = sold++ % a.sales.length, [what, price] = a.sales[k];
     const li = make('li'), text = make('div');
     const img = make('img'); img.src = a.pics[k] || `/images/gen/${biz.field}-hero-800.webp`; img.alt = ''; img.width = 88; img.height = 88;
     text.append(make('b', '', what), make('small', '', `${a.sold}, ${buyers[(sold * 3) % buyers.length].split(',')[0]}`));
     li.append(img, text, make('em', '', `+${plain(price)} ₪`));
     drops.prepend(li); while (drops.children.length > 6) drops.lastElementChild.remove();
-    sum += price; roll(sum); again(till, 'is-bumped');
+    if (event !== 'quiet') tell('sale', { k: sold - 1, price }); sum += price; roll(sum); again(till, 'is-bumped');
   }
   $('.again', sell).addEventListener('click', sale);
   function reset() { sum = 0; sold = 0; drops.replaceChildren(); roll(0); }
@@ -70,7 +71,7 @@ export function startOffer({ still }) {
     const li = event.target.closest('li');
     if (!li) return;
     const before = li.getBoundingClientRect(), to = columns[(columns.indexOf(li.parentElement) + 1) % columns.length], button = $('button', li);
-    to.prepend(li); tally();
+    to.prepend(li); tally(); tell('move', { paid: to === columns.at(-1) });
     button.setAttribute('aria-label', `${li.dataset.who}: ${to.dataset.name}. להעביר לשלב הבא`);
     if (event.isTrusted) button.focus({ preventScroll: true });
     if (still) return;
@@ -82,7 +83,8 @@ export function startOffer({ still }) {
   const advance = () => { const from = [columns[2], columns[1], columns[0]].find((ul, k) => ul.children.length > (k === 2 || !columns[0].children.length ? 0 : 1)); if (from) press($('button', from.lastElementChild)); };
 
   /* ---------- the automation ---------- */
-  const auto = $('.auto', root), fire = () => again(auto, 'is-live');
+  const auto = $('.auto', root), stops = [];
+  const fire = () => { again(auto, 'is-live'); stops.splice(0).forEach(clearTimeout); for (let n = 0; n < 5; n++) stops.push(setTimeout(() => tell('stop', { n }), 4400 * (.02 + n * .196))); };
   $('.again', auto).addEventListener('click', fire);
   if (still) auto.classList.add('is-live');
 
@@ -94,7 +96,7 @@ export function startOffer({ still }) {
   function flash() {
     flashes[at].classList.remove('is-on'); film(at, false);
     at = (at + 1) % flashes.length;
-    flashes[at].classList.add('is-on'); film(at, true);
+    flashes[at].classList.add('is-on'); film(at, true); tell('flash');
     word.textContent = flashes[at].dataset.word; again(word, 'is-in');
     const next = $('video', flashes[(at + 1) % flashes.length]); if (!next.src) { next.preload = 'auto'; next.src = source(next); }
   }
@@ -117,9 +119,9 @@ export function startOffer({ still }) {
   };
   function enter(n) {
     if (held.has(n) || touched.has(n) || timers.has(n) || (still && n !== ANY && n !== AD)) return;
-    begin[n]();
+    tell('scene', { n }); begin[n]();
   }
-  function leave(n) { clearTimeout(timers.get(n)); timers.delete(n); if (n === ANY) film(at, false); }
+  function leave(n) { if (n === AUTO) stops.splice(0).forEach(clearTimeout); tell('quiet'); clearTimeout(timers.get(n)); timers.delete(n); if (n === ANY) film(at, false); }
   for (const n of [SELL, CRM, AUTO]) for (const e of ['pointerdown', 'keydown']) scenes[n].addEventListener(e, event => { if (event.isTrusted && !event.target.closest('.ask-line')) { touched.add(n); leave(n); } });
   for (const [n, name] of [[AD, 'הפרסומת'], [ANY, 'הסרטונים']]) {
     const button = $('.film-toggle', scenes[n]);
@@ -131,7 +133,7 @@ export function startOffer({ still }) {
     if (next.name === biz.name && next.field === biz.field) return;
     biz = { name: next.name, field: next.field }; shoot(); reset();
     scenes[SELL].style.setProperty('--bg', ads[biz.field].bg); scenes[SELL].style.setProperty('--fg', ads[biz.field].fg);
-    if (still) for (let k = 0; k < 4; k++) sale();
+    if (still) for (let k = 0; k < 4; k++) sale('quiet');
   }
   return { enter, leave, dress };
 }

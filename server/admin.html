@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1d3a">
+<title>האריג | LA webs</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/live/admin.css">
+<script type="module" nonce="{{nonce}}" src="/live/admin.js"></script>
+</head>
+<body>
+<header class="top"><a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a><p id="count" aria-live="polite"></p></header>
+<main id="desk" aria-busy="true">
+  <h1 id="title"></h1>
+  <form id="open" class="open" hidden><label for="key">המפתח שלכם</label><input id="key" type="password" autocomplete="current-password" dir="ltr" required><button class="go">לפתוח</button></form>
+  <ul id="waiting" role="list"></ul>
+  <section id="woven" hidden>
+    <h2>כבר ארוגים</h2>
+    <ul id="approved" role="list"></ul>
+  </section>
+</main>
+<div id="undo" class="undo" role="status" hidden><p></p><button type="button">ביטול</button></div>
+</body>
+</html>

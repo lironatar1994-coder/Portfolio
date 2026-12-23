@@ -2,10 +2,13 @@
 // One surface and one camera. The surface is ruled into threads from the first frame to the last: close up they are
 // dyed yarn on linen, from above they are the wave lines, near the horizon they are the dashes of light on the water.
 // One full-screen fragment shader over two small tiles baked once at start. No library.
+// The cloth is always in the same light. As it becomes the sea, the light becomes that of the real hour (setMoment).
 // World units: 1 = the distance between two blue threads. x runs right, y up, z away from the viewer.
 
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
+
+const AW = 32, AH = 56;         // the table of the clear sky: directions round the horizon, heights
 
 const FRAG = `#version 300 es
 precision highp float;
@@ -14,13 +17,21 @@ uniform vec2 uRes;            // device pixels
 uniform float uTan, uTime;    // tan of half the field of view, seconds
 uniform vec3 uCam;            // x, height, z
 uniform vec2 uTilt;           // sin, cos. 0 looks straight down
-uniform vec3 uSun;
+uniform vec3 uSun;            // toward the light on the water: the sun, at night the moon
+uniform vec2 uFrom;           // the compass direction of the real sun
+uniform vec4 uGlow;           // glare round the light; a: stars
+uniform vec4 uDisc;           // the disc of the sun or the moon, and its angular radius
+uniform vec4 uBeam;           // light on the crests; a: how soft the edge of the disc is
+uniform vec4 uDepth;          // light in the water; a: how much of the sky's own colour the mirror keeps
+uniform vec4 uFar;            // what distance leaves of the sky's colour on the sea; a: how much of the disc shows
+uniform vec3 uCloudA, uCloudB;// clouds toward the light and away from it
 uniform vec4 uMorph;          // run of the threads, swell, roundness of a thread, water
 uniform vec2 uAir;            // haze and warmth, clouds
 uniform float uGlint;         // how bright a facet must be to show: high sun, few sparks
 uniform float uGround;        // threads of the white cloth to one blue thread
 uniform sampler2D uWave;      // slope x, slope z, height, squared slope
 uniform sampler2D uNoise;     // two soft noises, a fine one, a combed one
+uniform sampler2D uAirs;      // the clear sky: angle from the sun across, height up
 out vec4 o;
 
 const vec3 DYE = vec3(.072, .255, .640);
@@ -30,23 +41,35 @@ vec3 lin(vec3 c){ return c * c * (.75 + .25 * c); }
 vec3 disp(vec3 c){ return pow(max(c, 0.), vec3(.4545)); }
 
 // ---------------------------------------------------------------- sky
-// up: sine of the elevation. sun: cosine of the angle to the sun.
-vec3 air(float up, float sun){
-  float e = clamp(up, 0., 1.);
-  vec3 c = mix(vec3(.925, .957, .978), vec3(.775, .880, .974), smoothstep(0., .22, e));
-  c = mix(c, vec3(.585, .765, .945), smoothstep(.08, .58, e));
-  c = mix(c, vec3(.33, .54, .84), smoothstep(.5, 1., e));
-  float low = exp(-e * 9.);
-  c = mix(c, vec3(1., .940, .845), low * uAir.x * (.16 + .66 * exp((sun - 1.) * 9.)));
-  // Light scattered in the haze round the sun. It fills what is left of the way to white, so it has no edge.
-  float veil = .42 * exp((sun - 1.) * 26.) + .75 * exp((sun - 1.) * 240.);
-  return 1. - (1. - c) * exp(-veil * uAir.x * vec3(1.35, 1.2, .95));
+// The clear sky in one direction, from the table that lookOf() below fills for this moment.
+const vec2 AIRS = vec2(${AW}, ${AH});
+vec3 air(vec3 d){
+  float away = .5 - .5 * dot(d.xz, uFrom) / max(length(d.xz), .001);
+  return textureLod(uAirs, (vec2(away, sqrt(clamp(d.y, 0., 1.))) * (AIRS - 1.) + .5) / AIRS, 0.).rgb;
+}
+
+// Few and small, more of them overhead, none in the haze.
+float stars(vec3 d){
+  float cell = uTan * .058;
+  vec2 q = d.xy / d.z / cell, id = floor(q);
+  float lot = h1(dot(id, vec2(1., 61.7))), mag = h1(lot * 91.7);
+  if (lot > mix(.03, .34, smoothstep(.04, .52, d.y))) return 0.;
+  vec2 at = id + .5 + (vec2(h1(lot * 17.3), h1(lot * 53.1)) - .5) * .8;
+  float r = length(q - at) * cell * uRes.y / (2. * uTan), size = uRes.y / 900. * (.58 + .42 * mag * mag * mag);
+  float bright = .15 + .70 * mag * mag * mag * mag;
+  return exp(-r * r / (size * size)) * bright * (1. + .12 * sin(uTime * (.7 + mag) + lot * 90.)) * smoothstep(.03, .22, d.y);
 }
 
 vec3 sky(vec3 d){
   float sun = dot(d, uSun);
-  vec3 c = air(d.y, sun);
-  c = 1. - (1. - c) * exp(-3.2 * exp((sun - 1.) * 2600.) * uAir.x);
+  vec3 c = air(d);
+  if (uGlow.a > 0.) c += stars(d) * uGlow.a * vec3(.92, .96, 1.);
+  // Light scattered in the haze round the sun. It fills what is left of the way to white, so it has no edge.
+  c = 1. - (1. - c) * exp(-(.42 * exp((sun - 1.) * 26.) + .75 * exp((sun - 1.) * 240.) + 2. * exp((sun - 1.) * 2200.)) * uAir.x * uGlow.rgb);
+  float off = length(d - uSun), blur = 1.6 * uTan / uRes.y + uBeam.a;
+  vec3 face = uDisc.rgb;
+  if (uGlow.a > 0. && off < uDisc.a * 1.2) face *= 1. - uGlow.a * .22 * smoothstep(.42, .62, textureLod(uNoise, (d - uSun).xy * 13. + .2, 0.).r);
+  c = mix(c, face, uAir.x * uFar.a * smoothstep(uDisc.a + blur, uDisc.a - blur, off));
   // Uneven haze lying on the horizon.
   float lie = texture(uNoise, vec2(d.x * .34 + uTime * .0004, d.y * 1.9 + .33)).r - .5 + (texture(uNoise, vec2(d.x * .21, d.y * 1.3)).a - .5) * .8;
   c = mix(c, c * vec3(.962, .980, .996), clamp(lie * 3.4 + .25, 0., 1.) * exp(-d.y * 13.) * uAir.x);
@@ -60,8 +83,8 @@ vec3 sky(vec3 d){
   float tuft = texture(uNoise, q * vec2(.085, .17) + vec2(.43, .62)).g;
   float comb = texture(uNoise, q * vec2(.13, .62) + bend * .3).a;
   float fine = texture(uNoise, q * vec2(.41, 2.3)).a;
-  float cloud = smoothstep(-.02, .42, tuft - .50 + (comb - .5) * .62 + (fine - .5) * .42);
-  cloud *= smoothstep(.02, .16, d.y) * uAir.y * (.45 + 1.1 * bend.y + .55 * fine);
+  float cloud = smoothstep(-.02, .42, tuft - .50 + .085 * max(0., uAir.y - 1.) + (comb - .5) * .62 + (fine - .5) * .42);
+  cloud *= smoothstep(.02, .16, d.y) * min(uAir.y, 1.) * (.45 + 1.1 * bend.y + .55 * fine);
 
   // The cloud is cloth too: a very faint plain weave that only shows where there is something to weave.
   vec2 w = vec2(d.x / d.z, d.y) / (uTan * .0112);
@@ -69,7 +92,7 @@ vec3 sky(vec3 d){
   float over = mod(wc.x + wc.y, 2.);
   float weave = mix(cos(wf.x * 6.283), cos(wf.y * 6.283), over) * .5 + (h1(over > .5 ? wc.y : wc.x + 77.) - .5) * .9;
   float seen = smoothstep(2.4, 4.5, .0112 * uRes.y * .5);
-  c = mix(c, vec3(.992, .994, .996), cloud * .72);
+  c = mix(c, mix(uCloudB, uCloudA, smoothstep(.72, 1., sun)), cloud * .72);
   c *= 1. + weave * seen * (.0035 + .020 * cloud);
   return c;
 }
@@ -98,16 +121,17 @@ vec3 water(vec3 V, vec2 s, float var, float h, float lot, float spark){
   float sig = sqrt(var);
   float F = .02 + .90 * pow(1. - nv, 5. * exp(-2.69 * sig)) / (1. + 22.7 * sig * sqrt(sig));
   vec3 R = reflect(-V, n); R.y = abs(R.y) + .05 + sig * 1.1; R = normalize(R);
-  vec3 up = lin(air(R.y, dot(R, uSun) - .02)) * vec3(.66, .91, 1.04);
+  vec3 up = lin(air(R)) * mix(vec3(.66, .91, 1.04), vec3(1.), uDepth.a);
   float lit = .40 - dot(s, normalize(uSun.xz)) * 1.9 + h * .085 + lot;
-  vec3 body = mix(vec3(.0030, .046, .188), vec3(.010, .175, .470), clamp(lit, 0., 1.4));
+  vec3 body = mix(vec3(.0030, .046, .188), vec3(.010, .175, .470), clamp(lit, 0., 1.4)) * uDepth.rgb;
   vec3 c = mix(body, up, F);
+  c += uBeam.rgb * (uDepth.a * F * 1.5 * exp((dot(R, uSun) - 1.) * 24.));     // a low sun gilds the water on both sides of its path
   // Sun on the facets: how many of the slopes inside this pixel happen to mirror it.
   vec3 H = normalize(uSun + V);
   vec2 ds = s + H.xz / max(H.y, .05);
   float s2 = var + .00045;
   float g = exp(-dot(ds, ds) / (2. * s2)) / s2;
-  c += mix(vec3(.9, .96, 1.), vec3(1., .89, .64), uAir.x) * clamp(g * spark * .0105 * (.25 + F * 3.) - uGlint, 0., 2.5);
+  c += uBeam.rgb * clamp(g * spark * .0105 * (.25 + F * 3.) - uGlint, 0., 2.5);
   return c;
 }
 
@@ -314,8 +338,9 @@ void main(){
     if (r.a < 1.) r.c = mix(linen(p, footZ, q / uTan * .72 + vec2(.2, 0.)), r.c, r.a);
 
     float far = 1. - exp(-t * len / (uCam.y * 130.));
-    float sun = dot(vec3(d.x, 0., d.z) / length(d.xz), normalize(vec3(uSun.x, 0., uSun.z)));
-    vec3 haze = mix(vec3(.46, .725, .925), vec3(1., .96, .88), exp((sun - 1.) * 90.) * .85 * uAir.x);
+    vec3 haze = air(vec3(d.x, 0., d.z)) * uFar.rgb;
+    float sun = dot(d.xz, normalize(uSun.xz)) / length(d.xz);
+    haze = 1. - (1. - haze) * exp(-exp((sun - 1.) * 90.) * uAir.x * uGlow.rgb);
     r.c = mix(r.c, haze, far * .60 * uMorph.w);
     col = mix(col, r.c, isSea);
   }
@@ -383,6 +408,191 @@ function bakeNoise() {
   return out;
 }
 
+// A smooth curve through [progress, value] points that never overshoots them.
+function curve(points) {
+  const n = points.length, m = [], d = [];
+  for (let i = 0; i < n - 1; i++) d.push((points[i + 1][1] - points[i][1]) / (points[i + 1][0] - points[i][0]));
+  for (let i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+  return x => {
+    if (x <= points[0][0]) return points[0][1];
+    if (x >= points[n - 1][0]) return points[n - 1][1];
+    let i = 0; while (x > points[i + 1][0]) i++;
+    const w = points[i + 1][0] - points[i][0], t = (x - points[i][0]) / w, t2 = t * t, t3 = t2 * t;
+    return points[i][1] * (2 * t3 - 3 * t2 + 1) + m[i] * w * (t3 - 2 * t2 + t) + points[i + 1][1] * (3 * t2 - 2 * t3) + m[i + 1] * w * (t3 - t2);
+  };
+}
+
+// ---------------------------------------------------------------- the air
+// The colour of a clear sky, worked out from what makes it: sunlight scattered by air and haze on its way to the eye, and
+// swallowed by ozone. That is where the red of a sunset, the pink band opposite it and the blue of dusk come from.
+// Lengths in kilometres, three wavelengths: 630, 550 and 460 nm.
+const EARTH = 6360, TOP = 60, SCATTER = [.0079, .0136, .0275], OZONE = [.0031, .0021, .0002], HAZE = .0055;
+const thin = h => Math.exp(-Math.max(h, -8) / 8), murk = h => Math.exp(-Math.max(h, -8) / 1.2), ozone = h => Math.max(0, 1 - Math.abs(h - 25) / 15);
+
+// A table over height (squared steps) and the sine of the sun's elevation above the horizon seen from there, finest at it.
+const HS = 25, MS = 65, dip = h => Math.sqrt(1 - (EARTH / (EARTH + h)) ** 2), sineAt = (j, h) => { const s = 2 * j / (MS - 1) - 1; return s * Math.abs(s) * (s < 0 ? .45 : 1.15) - dip(h); };
+function read(table, h, sine, out) {
+  const y = Math.min(HS - 1.001, Math.sqrt(Math.max(0, h) / TOP) * (HS - 1)), s = sine + dip(Math.max(0, h));
+  const x = Math.min(MS - 1.001, Math.max(0, (Math.sign(s) * Math.sqrt(Math.abs(s) / (s < 0 ? .45 : 1.15)) + 1) / 2 * (MS - 1)));
+  const j = y | 0, i = x | 0, fy = y - j, fx = x - i, a = (j * MS + i) * 3, b = a + MS * 3;
+  for (let c = 0; c < 3; c++) out[c] = (table[a + c] * (1 - fx) + table[a + c + 3] * fx) * (1 - fy) + (table[b + c] * (1 - fx) + table[b + c + 3] * fx) * fy;
+}
+// With a step of 2 only every other point is worked out, and the ones between are averages.
+function fill(one, step = 1) {
+  const t = new Float32Array(HS * MS * 3), v = [0, 0, 0];
+  for (let j = 0; j < HS; j += step) for (let i = 0; i < MS; i += step) { const h = TOP * (j / (HS - 1)) ** 2; one(h, Math.min(1, sineAt(i, h)), v); t.set(v, (j * MS + i) * 3); }
+  if (step > 1) for (let j = 0; j < HS; j++) for (let i = 0; i < MS; i++) if (j % 2 || i % 2) {
+    const o = (j * MS + i) * 3, d = (j % 2 * MS + i % 2) * 3;
+    for (let c = 0; c < 3; c++) t[o + c] = (t[o - d + c] + t[o + d + c]) / 2;
+  }
+  return t;
+}
+
+// How much is lost between a point and the sun. Below the ground the air only gets thicker, so the earth's shadow has a soft edge.
+function losses(h, sine, out) {
+  const r = EARTH + h, end = -r * sine + Math.sqrt(Math.max(0, (EARTH + TOP) ** 2 - r * r * (1 - sine * sine))), n = 40;
+  let a = 0, m = 0, o = 0;
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n * end, k = Math.sqrt(r * r + t * t + 2 * r * t * sine) - EARTH; a += thin(k); m += murk(k); o += ozone(k); }
+  for (let c = 0; c < 3; c++) out[c] = (SCATTER[c] * a + HAZE * 1.11 * m + OZONE[c] * o) * end / n;
+}
+
+// Light that reaches a point along one ray. toward: cosine between the ray and the sun, high: sine of the sun's elevation.
+const LOSS = [0, 0, 0], BOUNCE = [0, 0, 0];
+function gather(sun, bounce, h0, rise, toward, high, steps, even, out) {
+  const r0 = EARTH + h0, under = r0 * r0 * (1 - rise * rise) < EARTH * EARTH && rise < 0;
+  const end = under ? -r0 * rise - Math.sqrt(EARTH * EARTH - r0 * r0 * (1 - rise * rise)) : -r0 * rise + Math.sqrt((EARTH + TOP) ** 2 - r0 * r0 * (1 - rise * rise));
+  const g = .55, air = even ? .0796 : .0597 * (1 + toward * toward), mie = even ? .0796 : .0796 * (1 - g * g) / (1 + g * g - 2 * g * toward) ** 1.5;
+  let lost0 = 0, lost1 = 0, lost2 = 0, back = 0;
+  out[0] = out[1] = out[2] = out[3] = 0;
+  for (let i = 0; i < steps; i++) {
+    const from = end * (i / steps) ** 2, dt = end * ((i + 1) / steps) ** 2 - from, t = from + dt / 2;
+    const r = Math.sqrt(r0 * r0 + t * t + 2 * r0 * t * rise), h = r - EARTH, a = thin(h), m = murk(h) * HAZE, o = ozone(h);
+    read(sun, h, (r0 * high + t * toward) / r, LOSS);
+    if (bounce) read(bounce, h, (r0 * high + t * toward) / r, BOUNCE);
+    for (let c = 0; c < 3; c++) {
+      const loss = (SCATTER[c] * a + m * 1.11 + OZONE[c] * o) * dt, before = c ? c > 1 ? lost2 : lost1 : lost0, s = SCATTER[c] * a;
+      const through = Math.exp(-before) * (1 - Math.exp(-loss)) / Math.max(loss, 1e-9) * dt;
+      out[c] += through * (Math.exp(-LOSS[c]) * (s * air + m * mie) + (bounce ? BOUNCE[c] * (s + m) : 0));
+      if (c === 1) back += through * (s + m);
+      if (c === 0) lost0 += loss; else if (c === 1) lost1 += loss; else lost2 += loss;
+    }
+  }
+  out[3] = back;
+}
+let tables;
+function prepareAir() {
+  const sun = fill(losses), one = [0, 0, 0, 0], N = 24;
+  // Light that has been scattered more than once: the glow inside the earth's shadow.
+  const bounce = fill((h, high, out) => {
+    let back = 0; out[0] = out[1] = out[2] = 0;
+    for (let i = 0; i < N; i++) {
+      const rise = 1 - 2 * (i + .5) / N, turn = i * 2.39996;
+      gather(sun, null, h, rise, rise * high + Math.sqrt((1 - rise * rise) * (1 - high * high)) * Math.cos(turn), high, 8, true, one);
+      for (let c = 0; c < 3; c++) out[c] += one[c] / N; back += one[3] / N;
+    }
+    for (let c = 0; c < 3; c++) out[c] /= 1 - Math.min(.9, back);
+  }, 2);
+  return tables = { sun, bounce };
+}
+
+// ---------------------------------------------------------------- the light of one moment
+// A look is one row of numbers, so two of them can be mixed: the sky table, then what the shader is told, in fours.
+// 0 glare, stars. 1 disc, its radius. 2 crests, softness of the disc. 3 water, mirror. 4 distance, how much of the disc
+// shows. 5 and 6 clouds. 7 elevation of the light, how far it and the sun are turned from their place in the picture, clouds.
+const AIR = AW * AH * 4, LOOK = AIR + 32, DEG = Math.PI / 180;
+const ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const curves = points => { const each = points[0][1].map((_, c) => curve(points.map(([x, v]) => [x, v[c]]))); return x => each.map(f => f(x)); };
+
+// How the photographer would expose it: brightness of the middle of the sky, contrast, colour, tint. Between -3.6 and -3.5
+// the exposure drops on purpose. A sky halfway between them would carry neither dark letters nor white ones.
+const SWITCH = -3.55;
+const GRADE = {
+  down: { light: curves([[SWITCH, [.42, .42, 1.05, 1.10, .94, 1.04]], [-2, [.43, .50, 1.25, 1.18, .915, 1.02]], [0, [.47, .58, 1.35, 1.21, .905, 1]], [3, [.52, .58, 1.2, 1.15, .94, 1]], [8, [.50, .60, 1.05, 1.08, .98, 1]], [20, [.46, .72, 1.2, .98, 1, 1.04]], [34, [.45, .76, 1.35, .93, 1.01, 1.06]]]),
+    dark: curves([[-13.5, [0, .8, 1.2, 1, 1, 1]], [-11, [.0038, .85, 1.3, 1, 1, 1.1]], [-9, [.013, .85, 1.3, 1.05, .98, 1.1]], [-6, [.043, .85, 1.4, 1.14, .925, 1.14]], [SWITCH, [.080, .72, 1.35, 1.14, .915, 1.14]]]) },
+  up: { light: curves([[SWITCH, [.40, .38, .95, 1.03, .98, 1.05]], [-2, [.44, .40, 1, 1.07, .95, 1.06]], [0, [.48, .38, 1.1, 1.11, .92, 1.15]], [3, [.49, .48, 1.2, 1.09, .94, 1.14]], [8, [.48, .62, 1.3, 1.03, .97, 1.10]], [20, [.475, .74, 1.35, .95, 1, 1.05]], [34, [.45, .76, 1.35, .93, 1.01, 1.06]]]),
+    dark: curves([[-14, [0, .8, 1.2, 1, 1, 1]], [-11, [.008, .8, 1.2, .94, .97, 1.12]], [-9, [.018, .6, 1.2, .97, .94, 1.12]], [-6, [.045, .5, 1.45, .92, .97, 1.14]], [SWITCH, [.070, .42, 1.6, .82, .98, 1.22]]]) },
+};
+const SEA = curves([[-14, [.05, .07, .10]], [-6, [.09, .12, .16]], [SWITCH - .1, [.14, .17, .22]], [SWITCH, [.32, .36, .42]], [0, [.45, .45, .48]], [8, [.80, .80, .78]], [20, [1, 1, 1]]]);
+const FAR = curves([[-14, [.55, .62, .72]], [-4, [.62, .64, .70]], [1, [.74, .72, .74]], [8, [.62, .74, .84]], [20, [.50, .757, .946]]]);
+const GLOW = curves([[-3, [0, 0, 0]], [-.6, [.6, .24, .07]], [.5, [1.3, .60, .22]], [3, [1.6, 1.05, .55]], [8, [1.7, 1.3, .78]], [20, [1.35, 1.2, .95]]]);
+const DISC = curves([[-1, [1, .86, .58]], [.5, [1, .95, .74]], [3, [1, .99, .90]], [8, [1, 1, .95]], [20, [1, 1, 1]]]);
+const BEAM = curves([[-1, [.6, .27, .10]], [.5, [1.1, .62, .26]], [3, [1.25, .84, .44]], [8, [1.2, 1.05, .76]], [20, [1, .95, .85]], [40, [.95, .97, 1]]]);
+const TURN = { down: curve([[0, 0], [8, -3], [20, -14], [34, -42]]), up: curve([[0, -176], [8, -168], [20, -120], [34, -42]]) };
+const CLOUDS = { down: curve([[-14, .35], [-4, 1], [-2, 2], [1, 1.9], [8, 1.2], [20, 1]]), up: curve([[-14, .35], [-4, .8], [8, .8], [34, 1]]) };
+const NIGHT = [[.0055, .012, .042], [.019, .037, .088]];     // overhead, and near the horizon
+
+const lum = (a, o = 0) => .2126 * a[o] + .7152 * a[o + 1] + .0722 * a[o + 2];
+
+function lookOf(alt, rising) {
+  const { sun, bounce } = tables || prepareAir(), out = new Float32Array(LOOK), v = [0, 0, 0, 0], way = rising ? 'up' : 'down';
+  const white = alt < SWITCH, turn = TURN[way](Math.max(0, alt)), moon = ramp(-8, -13, alt), deep = ramp(-5, -12, alt);
+  // Deeper than this the colours stay, and there is only less and less of them.
+  const from = Math.max(alt, -7.5), high = Math.sin(from * DEG), flat = Math.cos(from * DEG);
+  for (let j = 0, o = 0; j < AH; j++) for (let i = 0; i < AW; i++, o += 4) {
+    const up = (j / (AH - 1)) ** 2, round = 1 - 2 * i / (AW - 1);
+    gather(sun, bounce, .05, up, up * high + Math.sqrt(1 - up * up) * flat * round, high, 20, false, v);
+    out[o] = v[0]; out[o + 1] = v[1]; out[o + 2] = v[2];
+  }
+  // The meter reads the part of the sky that is in the picture.
+  let meter = 0, n = 0;
+  for (let j = 14; j < AH * .78; j += 2) for (const az of [-15, -5, 5, 20, 40]) {
+    const i = Math.round((.5 - .5 * Math.cos((az - turn) * DEG)) * (AW - 1));
+    meter += Math.log(lum(out, (j * AW + i) * 4) + 1e-12); n++;
+  }
+  meter = Math.exp(meter / n);
+
+  const [key, contrast, vivid, ...tint] = GRADE[way][white ? 'dark' : 'light'](alt);
+  // Light to a colour on the screen. most and floor keep it readable under letters, low is how much of the tint it takes.
+  function show(rgb, o, into, at, { night, low = .7, colour, glow = 1, most = 9, floor = 0 }) {
+    const y = lum(rgb, o) + 1e-12, stop = Math.log(y / meter), full = key * Math.exp(contrast * stop + (white ? .14 : 0) * stop * stop) * glow;
+    const to = Math.max(floor, most * (1 - Math.exp(-full / most)));
+    // Colour is never pushed until a channel runs dry: that is what neon is.
+    const push = Math.min(colour, .86 / Math.max(.01, 1 - Math.min(rgb[o], rgb[o + 1], rgb[o + 2]) / y));
+    for (let c = 0; c < 3; c++) {
+      const x = Math.max(0, to * (1 + (tint[c] - 1) * low) * (1 + (rgb[o + c] / y - 1) * push)) + night[c] * deep;
+      into[at + c] = (x < .55 ? x : .55 + .45 * (1 - Math.exp((.55 - x) / .45))) ** .4545;
+    }
+  }
+  for (let j = 0, o = 0; j < AH; j++) {
+    const up = (j / (AH - 1)) ** 2, low = 1 - .8 * ramp(.03, .5, up);
+    const row = {
+      night: mix3(NIGHT[1], NIGHT[0], Math.min(1, j / AH * 1.45)), low,
+      colour: rising ? vivid * (1 - .4 * low * (1 - ramp(12, 34, alt))) : vivid,     // opposite the sun the horizon is only tinted
+      // White letters stand in the sky at dusk, so what glows stays in a band close to the horizon, below them.
+      glow: white && !rising ? 1 + 2.4 * Math.exp(-up * 32) * ramp(-9, -5, alt) : 1,
+      most: white ? .105 - .065 * deep + .6 * Math.exp(-up * 42) : 9,
+    };
+    for (let i = 0; i < AW; i++, o += 4) show(out, o, out, o, row);
+  }
+
+  const set = (n, rgb, a) => out.set([...rgb, a], AIR + n * 4), loss = [0, 0, 0], glow = [0, 0, 0];
+  const seen = rising ? 0 : ramp(-1.4, -.5, alt), dark = alt < -5;     // in the morning the sun is behind the viewer
+  set(0, mix3(GLOW(alt).map(g => g * (rising ? ramp(10, 34, alt) : 1)), [.115, .135, .16], moon), moon);
+  set(1, mix3(DISC(alt), [.98, .95, .86], moon), dark ? .0088 : .0108);
+  set(2, dark ? [.60 * moon, .60 * moon, .55 * moon] : BEAM(alt).map(c => c * (rising ? ramp(16, 34, alt) : seen)), alt < 0 ? 0 : .016 * ramp(1, 8, alt));
+  set(3, SEA(rising && !white ? alt + 6 : alt), rising ? 0 : ramp(-6, -1, alt) - ramp(4, 20, alt));
+  set(4, FAR(alt), dark ? ramp(-8, -9.2, alt) : seen);
+  // The clouds stand nine kilometres up and are lit for a while after the sun is gone from the beach.
+  const over = Math.sin((alt - (rising ? 0 : .3 + ramp(-2.4, -.4, alt) - 1.3 * ramp(3, 12, alt))) * DEG);
+  read(sun, 9, over, loss); read(bounce, 9, over, glow);
+  for (const [n, k, least] of [[5, 1.5, 1.12], [6, .8, .98]]) {
+    const lit = loss.map((l, c) => Math.exp(-l) * .09 * k + glow[c] * .5);
+    show(lit, 0, out, AIR + n * 4, { night: NIGHT[1].map(c => c * 1.5), colour: vivid * .72, most: white ? .115 : 9, floor: white ? 0 : key * least });
+  }
+  out.set([dark ? 2.4 : alt + .28, (dark ? 0 : rising ? TURN.up(90) : turn) * DEG, turn * DEG, CLOUDS[way](alt)], AIR + 28);
+  return { look: out, tone: white ? 'white' : 'ink' };
+}
+
+// The light in which the cloth becomes the sea, whatever the hour.
+const NOON = new Float32Array(LOOK);
+for (let j = 0, o = 0; j < AH; j++) {
+  const e = (j / (AH - 1)) ** 2;
+  const c = mix3(mix3(mix3([.925, .957, .978], [.775, .880, .974], ramp(0, .22, e)), [.585, .765, .945], ramp(.08, .58, e)), [.33, .54, .84], ramp(.5, 1, e));
+  for (let i = 0; i < AW; i++, o += 4) NOON.set(c, o);
+}
+NOON.set([1.35, 1.2, .95, 0, 1, 1, 1, .0108, .91, .95, .95, .012, 1, 1, 1, 0, .497, .757, .946, 0, .992, .994, .996, 1, .992, .994, .996, 1, 4.6, 0, 0, 1], AIR);
+
 function tile(gl, unit, data) {
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -408,23 +618,12 @@ function compile(gl, type, src) {
   return s;
 }
 
-// A smooth curve through [progress, value] points that never overshoots them.
-function curve(points) {
-  const n = points.length, m = [], d = [];
-  for (let i = 0; i < n - 1; i++) d.push((points[i + 1][1] - points[i][1]) / (points[i + 1][0] - points[i][0]));
-  for (let i = 0; i < n; i++) m.push(i === 0 || i === n - 1 ? 0 : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
-  return x => {
-    if (x <= points[0][0]) return points[0][1];
-    if (x >= points[n - 1][0]) return points[n - 1][1];
-    let i = 0; while (x > points[i + 1][0]) i++;
-    const w = points[i + 1][0] - points[i][0], t = (x - points[i][0]) / w, t2 = t * t, t3 = t2 * t;
-    return points[i][1] * (2 * t3 - 3 * t2 + 1) + m[i] * w * (t3 - 2 * t2 + t) + points[i + 1][1] * (3 * t2 - 2 * t3) + m[i + 1] * w * (t3 - t2);
-  };
-}
-
 /**
- * createSky(canvas, { maxDpr }) -> { size, render(nowMs, progress), slower, lost }, or null without WebGL2.
+ * createSky(canvas, { maxDpr }) -> { size, render(nowMs, progress), setMoment, tone, slower, lost }, or null without WebGL2.
  * progress 0 thread on linen, .25 to .6 the threads become the sea, 1 the sky.
+ * setMoment({ altitude, rising }) takes what moment() in sun.js returns. The first call sets the light, later ones ease
+ * to it over two seconds of rendering. Without it: a bright morning.
+ * tone 'ink' or 'white': the text colour that reads at 4.5:1 or better over the upper two thirds of the last frame.
  */
 export function createSky(canvas, { maxDpr = 1.5 } = {}) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -442,11 +641,16 @@ export function createSky(canvas, { maxDpr = 1.5 } = {}) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['uRes', 'uTan', 'uTime', 'uCam', 'uTilt', 'uSun', 'uMorph', 'uAir', 'uGlint', 'uGround', 'uWave', 'uNoise'].map(n => [n, gl.getUniformLocation(program, n)]));
+  const u = Object.fromEntries(['uRes', 'uTan', 'uTime', 'uCam', 'uTilt', 'uSun', 'uMorph', 'uAir', 'uGlint', 'uGround', 'uWave', 'uNoise', 'uAirs', 'uFrom', 'uGlow', 'uDisc', 'uBeam', 'uDepth', 'uFar', 'uCloudA', 'uCloudB'].map(n => [n, gl.getUniformLocation(program, n)]));
   tile(gl, 0, bakeWaves()); tile(gl, 1, bakeNoise());
-  gl.uniform1i(u.uWave, 0); gl.uniform1i(u.uNoise, 1);
+  gl.uniform1i(u.uWave, 0); gl.uniform1i(u.uNoise, 1); gl.uniform1i(u.uAirs, 2);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, AW, AH);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
   const s = { w: 0, h: 0, quality: 1, shot: null };
+  // The light: where it was, where it is going, where it is, and what is on the graphics card.
+  const light = { was: null, next: null, now: new Float32Array(LOOK), mix: new Float32Array(LOOK), since: 0, drawn: -1, tone: 'ink', key: '' };
 
   // Everything the camera does, for this shape of screen.
   function direct() {
@@ -469,7 +673,8 @@ export function createSky(canvas, { maxDpr = 1.5 } = {}) {
       cloud: curve([[0, 0], [.6, .6], [1, 1]]),
       glint: curve([[0, 5], [.44, 4], [.52, 1.4], [.64, .16], [1, .05]]),
       sunX: tall ? .36 : .30,
-      sunUp: curve([[0, 52], [.5, 46], [.72, 13], [1, 4.6]]),
+      hour: curve([[0, 0], [.40, 0], [.62, 1], [1, 1]]),            // how much of the real hour is in the light yet
+      sunUp: curve([[0, 1], [.5, .85], [.72, .22], [1, 0]]),        // the sun comes down to its place as the camera lifts
     };
   }
   function size() {
@@ -481,19 +686,47 @@ export function createSky(canvas, { maxDpr = 1.5 } = {}) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     direct();
   }
+  function setMoment({ altitude, rising }) {
+    const alt = Math.max(-16, altitude), key = alt + (alt > -16 && rising ? 'up' : 'down');     // the depth of the night is all one
+    if (key === light.key) return;
+    const { look, tone } = lookOf(alt, rising);
+    if (light.key) { light.was = light.now.slice(); light.next = look; light.since = -1; } else light.now.set(look);
+    light.key = key; light.tone = tone; light.drawn = -1;
+  }
+  // Moves the light on, and hands it to the shader when it changed.
+  function shine(now, hour) {
+    if (!light.key) setMoment({ altitude: 30, rising: true });
+    if (light.next) {
+      if (light.since < 0) light.since = now;
+      const t = Math.min(1, (now - light.since) / 2000), k = t * t * (3 - 2 * t);
+      for (let i = 0; i < LOOK; i++) light.now[i] = light.was[i] + (light.next[i] - light.was[i]) * k;
+      if (t === 1) light.next = null;
+      light.drawn = -1;
+    }
+    if (hour === light.drawn) return;
+    const L = light.mix, four = n => L.subarray(AIR + n * 4, AIR + n * 4 + 4);
+    for (let i = 0; i < LOOK; i++) L[i] = NOON[i] + (light.now[i] - NOON[i]) * hour;
+    gl.activeTexture(gl.TEXTURE2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, AW, AH, gl.RGBA, gl.FLOAT, L);
+    [u.uGlow, u.uDisc, u.uBeam, u.uDepth, u.uFar].forEach((to, n) => gl.uniform4fv(to, four(n)));
+    gl.uniform3fv(u.uCloudA, four(5).subarray(0, 3)); gl.uniform3fv(u.uCloudB, four(6).subarray(0, 3));
+    light.drawn = hour;
+  }
   function render(now, progress) {
     if (!s.w) return;
-    const p = Math.min(1, Math.max(0, progress)), k = s.shot, tilt = k.tilt(p) * Math.PI / 180, up = k.sunUp(p) * Math.PI / 180;
-    const H = Math.exp(k.height(p)), az = Math.atan((k.sunX - .5) * k.wide);
+    const p = Math.min(1, Math.max(0, progress)), k = s.shot, tilt = k.tilt(p) * Math.PI / 180;
+    shine(now, k.hour(p));
+    const [high, lightTurn, sunTurn, clouds] = light.mix.subarray(AIR + 28), side = Math.atan((k.sunX - .5) * k.wide);
+    const H = Math.exp(k.height(p)), up = (high + (52 - high) * k.sunUp(p)) * Math.PI / 180, az = side + lightTurn, from = side + sunTurn;
     gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTan, k.tan); gl.uniform1f(u.uTime, now / 1000 % 3600);
     gl.uniform3f(u.uCam, k.x(p), H, k.z(p)); gl.uniform2f(u.uTilt, Math.sin(tilt), Math.cos(tilt));
-    gl.uniform3f(u.uSun, Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
+    gl.uniform3f(u.uSun, Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up)); gl.uniform2f(u.uFrom, Math.sin(from), Math.cos(from));
     gl.uniform4f(u.uMorph, k.run(p), k.swell(p), k.round(p), k.water(p));
-    gl.uniform2f(u.uAir, k.warm(p), k.cloud(p)); gl.uniform1f(u.uGlint, k.glint(p)); gl.uniform1f(u.uGround, k.ground);
+    gl.uniform2f(u.uAir, k.warm(p), k.cloud(p) * clouds); gl.uniform1f(u.uGlint, k.glint(p)); gl.uniform1f(u.uGround, k.ground);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   return {
-    size, render,
+    size, render, setMoment,
+    get tone() { return light.tone; },
     slower() { if (s.quality > .55) { s.quality -= .15; size(); return true; } return false; },
     lost: () => gl.isContextLost(),
   };

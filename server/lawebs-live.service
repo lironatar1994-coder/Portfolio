@@ -1,0 +1,47 @@
+[Unit]
+Description=LA webs live (phone to screen, the shared cloth) beside the static site
+After=network.target
+
+[Service]
+Type=simple
+User=lawebs-live
+Group=lawebs-live
+WorkingDirectory=/opt/lawebs-live/current
+Environment=NODE_ENV=production
+Environment=PORT=3195
+Environment=NODE_NO_WARNINGS=1
+# Read by path on every look, so a deploy that did not change this folder shows its own commit without a restart.
+Environment=REVISION_FILE=/opt/lawebs-live/current/REVISION
+# ADMIN_KEY, made on the first install. Root reads it (0600) and hands it over; the service itself cannot open the file.
+EnvironmentFile=/opt/lawebs-live/shared/lawebs-live.env
+ExecStart=/usr/bin/node /opt/lawebs-live/current/live.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=8
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ReadOnlyPaths=/opt/lawebs-live
+# cloth.db lives here; Node reads the path from STATE_DIRECTORY.
+StateDirectory=lawebs-live
+StateDirectoryMode=0700
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+# It answers Nginx on this machine and never calls anybody.
+IPAddressDeny=any
+IPAddressAllow=localhost
+# Whatever happens here, the other sites on this server keep their memory and their processor.
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+LimitNOFILE=8192
+
+[Install]
+WantedBy=multi-user.target

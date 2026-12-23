@@ -11,6 +11,7 @@ import { services } from '../src/seo-content.mjs';
 import { homePage, homeFooter } from '../src/home/page.mjs';
 import { createInner, cases } from '../src/home/inner.mjs';
 import { landingPage } from './landing.mjs';
+import { clothPage } from '../src/home/cloth.mjs';
 import { finishSite, describe, texts } from './seo.mjs';
 import { legalPages } from '../src/legal.mjs';
 
@@ -46,8 +47,8 @@ export async function build() {
   const digest = createHash('sha256');
   for (const f of browser) digest.update(f).update(await readFile(resolve(home, f)));
   const hash = digest.digest('hex').slice(0, 12);
-  for (const f of browser.filter(f => !['home.css', 'show.css', 'offer.css', 'site-core.css'].includes(f))) { await mkdir(dirname(to('h', hash, f)), { recursive: true }); await cp(resolve(home, f), to('h', hash, f)); }
-  await writeFile(to('h', hash, 'home.css'), (await Promise.all(['home.css', 'show.css', 'offer.css', 'site-core.css'].map(f => readFile(resolve(home, f), 'utf8')))).join('\n'));
+  for (const f of browser.filter(f => !['home.css', 'show.css', 'offer.css', 'phone.css', 'site-core.css'].includes(f))) { await mkdir(dirname(to('h', hash, f)), { recursive: true }); await cp(resolve(home, f), to('h', hash, f)); }
+  await writeFile(to('h', hash, 'home.css'), (await Promise.all(['home.css', 'show.css', 'offer.css', 'phone.css', 'site-core.css'].map(f => readFile(resolve(home, f), 'utf8')))).join('\n'));
 
   const media = {};
   for (const f of await readdir(from('public/media')).catch(() => [])) if (f.endsWith('.mp4')) {
@@ -68,6 +69,7 @@ export async function build() {
   await write('/services/', inner.hubPage(...texts.hub));
   await write('/about/', inner.aboutPage(...texts.about));
   for (const l of legalPages(studio)) await write(`/${l.path}/`, inner.legalPage(l));
+  await write('/cloth/', clothPage({ studio, hash, title: texts.cloth[0], description: texts.cloth[1], head: head(...texts.cloth, { pathname: '/cloth/' }) }));
   await write('/404.html', inner.notFound());
   // The game was called KAID until 23 December 2026: its old project page leads to the new one.
   await write('/work/kaid/', '<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://lawebs.co.il/work/shay/"><meta http-equiv="refresh" content="0;url=/work/shay/"><title>SHAY | LA webs</title></head><body><h1>SHAY</h1><p><a href="/work/shay/">לעמוד המשחק</a></p></body></html>');
@@ -76,7 +78,7 @@ export async function build() {
 
   await write('/lp/', landingPage());
   await write('/lp/short/', landingPage({ short: true }));
-  await finishSite(destination, { origin, paths: ['/', ...cases.map(p => `/work/${p.slug}/`), '/services/', ...services.map(s => `/services/${s.slug}/`), '/about/', '/lp/'] });
+  await finishSite(destination, { origin, paths: ['/', ...cases.map(p => `/work/${p.slug}/`), '/services/', ...services.map(s => `/services/${s.slug}/`), '/about/', '/cloth/', '/lp/'] });
   console.log(`Built the homepage, ${cases.length} project pages and ${services.length + 1} service pages (${hash}).`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await build();

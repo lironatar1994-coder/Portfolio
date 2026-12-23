@@ -16,7 +16,7 @@ export function offerSection({ wa, icon, media }) {
   const stop = what => `<button type="button" class="film-toggle" aria-label="עצירת ${what}">${icon.pause}</button>`;
 
   return `<section class="wall needs" id="offer" aria-label="מה אפשר לבנות לכם" style="--scenes:5"><div class="wall-stage">
-  <article class="scene n-ad" aria-labelledby="n-ad"><div class="ad" aria-hidden="true"></div>${ask('ad', 'רוצים פרסומת?', 'פרסומת')}${stop('הפרסומת')}</article>
+  <article class="scene n-ad" aria-labelledby="n-ad"><div class="ad" aria-hidden="true"></div>${ask('ad', 'רוצים פרסומת?', 'פרסומת')}${stop('הפרסומת')}<button type="button" class="keep"><i aria-hidden="true"></i>${icon.down}<span>לשמור את הסרטון</span></button></article>
   <article class="scene n-sell" aria-labelledby="n-sell">${ask('sell', 'רוצים למכור?', 'חנות אונליין')}
     <div class="sell"><p class="till"><span>נכנס היום</span><output aria-live="off">0</output><b>₪</b></p><ul class="drops" role="list" aria-label="מכירות לדוגמה"></ul><button type="button" class="again">עוד אחת</button></div></article>
   <article class="scene n-crm" aria-labelledby="n-crm">${ask('crm', 'צריכים CRM?', 'CRM')}

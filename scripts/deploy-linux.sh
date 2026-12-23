@@ -33,4 +33,6 @@ systemctl reload nginx
 trap - ERR
 rm -f "$base/incoming/$revision.tar.gz"
 echo "deployed $revision"
+# The small service beside the site (phone to screen, the shared cloth). The site is already live and stays live.
+if ! bash "$release/scripts/deploy-live.sh" "$release"; then echo 'THE LIVE SERVICE WAS NOT UPDATED. The site itself is live.'; exit 1; fi
 echo "rollback backup: $backup/current"

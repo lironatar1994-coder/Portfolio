@@ -4,6 +4,7 @@
 import { createLoom } from './loom.js';
 import { mountSite } from './site-core.js';
 import { mountOwner } from './owner.js';
+import { tell } from './tell.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -26,21 +27,22 @@ export function startStage({ fields, still }) {
   const act = $('.act'), theatre = $('.theatre'), canvas = $('.cloth'), opening = $('.opening'), frame = $('.frame');
   const form = $('.label'), input = $('#biz'), tools = $('.tools'), board = $('.board'), show = $('.show'), live = $('#stage-live');
   const list = Object.values(fields);
-  const listeners = new Set();
+  const listeners = new Set(), approved = new Set(), arrived = new Set();
   let field = 'food', name = '', typed = false, chose = false, mounted = '';
 
   /* ---------- the site and the owner's screen ---------- */
   const say = (key, extra = '') => { show.dataset.step = key; live.textContent = $(`[data-say="${key}"]`, show)?.textContent + extra; };
   const site = mountSite($('.site', frame), fields, {
     onOrder(order) {
-      theatre.classList.add('is-sending');
+      theatre.classList.add('is-sending'); tell('order');
+      $('[data-say="owner"]', show).textContent = order.remote ? 'הגיע מהטלפון שלכם.' : 'הגיע. עכשיו אתם בעלי העסק.';
       if (!still && p < MORPH[1]) glide(act.offsetTop + innerHeight * (MORPH[1] + .2), 1500);
-      setTimeout(() => { theatre.classList.remove('is-sending'); theatre.classList.add('has-order'); board.inert = false; owner.receive(order); say('owner'); }, still ? 0 : 900);
+      setTimeout(() => { theatre.classList.remove('is-sending'); theatre.classList.add('has-order'); board.inert = false; owner.receive(order); say('owner'); tell('arrive'); }, still ? 0 : 900);
     },
   });
   const owner = mountOwner($('.board-in', board), {
     onConfirm(order) {
-      theatre.classList.add('is-answering');
+      theatre.classList.add('is-answering'); tell('confirm'); approved.forEach(fn => fn(order));
       say('done');
       setTimeout(() => { theatre.classList.remove('is-answering'); site.confirm(order.id); }, still ? 0 : 700);
       setTimeout(() => theatre.classList.remove('has-order'), still ? 0 : 2600);
@@ -90,10 +92,12 @@ export function startStage({ fields, still }) {
   input.addEventListener('focus', () => { if (!typed) weave('', { ms: 420 }); });
   input.addEventListener('blur', () => { if (!input.value.trim()) { typed = false; name = ''; weave(fields[field].demo, { ms: 900 }); } });
   input.addEventListener('input', () => {
+    const before = name.length;
     name = cut(input.value.replace(/\s+/g, ' ').trimStart());
     typed = !!name.trim();
     if (!chose) { const g = guess(name); if (g) setField(g); }
     weave(name, { ms: 240 });
+    if (name.length > before) tell('key', { i: name.length - 1, n: name.length });
   });
   form.addEventListener('change', event => { if (event.target.name === 'field') { setField(event.target.value, { byHand: true }); if (!typed && document.activeElement !== input) weave(fields[field].demo, { ms: 900 }); } });
   form.addEventListener('submit', event => {
@@ -126,6 +130,7 @@ export function startStage({ fields, still }) {
   /* ---------- the choreography ---------- */
   // H is the whole pinned screen. S is the part a phone shows while its browser bar is open.
   const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh'; theatre.append(probe);
+  let opened = 0, atDemo = false;
   let W = 0, H = 0, S = 0, small = false, p = 0, visible = true, born = 0, slow = 0, last = 0, ran = false;
   function measure() {
     W = theatre.clientWidth; H = theatre.clientHeight; S = Math.min(H, probe.offsetHeight || H); small = W < 900;
@@ -143,6 +148,8 @@ export function startStage({ fields, still }) {
     if (Math.abs(target - p) < .0006) p = target;
     if (p > .01) mount();
     const open = span(p, ...OPEN), m = smooth(span(p, ...MORPH));
+    if (open > 0 && opened === 0 && target >= p) tell('open');
+    opened = open;
     if (loom) loom.state.open = open;
     canvas.style.visibility = open >= 1 ? 'hidden' : 'visible';
     if (!loom) canvas.style.opacity = 1 - open;
@@ -156,6 +163,8 @@ export function startStage({ fields, still }) {
       frame.style.setProperty('--r', `${mix(0, r.r, m)}px`); frame.style.setProperty('--bezel', `${small ? mix(0, 5, m) : mix(0, 11, m)}px`);
       theatre.style.setProperty('--m', m);
       theatre.classList.toggle('is-sheer', open > .55); theatre.classList.toggle('is-site', open >= .97 && m < .06); theatre.classList.toggle('is-demo', m > .96);
+      if (m > .96 && !atDemo) arrived.forEach(fn => fn({ shown: shownName(), field }));
+      atDemo = m > .96;
       frame.inert = open < .9; tools.inert = !(open >= .97 && m < .06); board.inert = m < .96 && !theatre.classList.contains('has-order'); show.inert = m < .96;
     }
     return target;
@@ -197,6 +206,6 @@ export function startStage({ fields, still }) {
     measure(); weave(shownName(), { ms: 1900 }); run();
     demoTimer = setInterval(nextDemo, 5600);
   });
-  function api() { return { get name() { return name; }, get shown() { return shownName(); }, get field() { return fields[field]; }, onChange(fn) { listeners.add(fn); fn({ name, shown: shownName(), field, typed }); }, toStart: () => glide(0, 1800, () => input.focus({ preventScroll: true })) }; }
+  function api() { return { get name() { return name; }, get shown() { return shownName(); }, get field() { return fields[field]; }, onChange(fn) { listeners.add(fn); fn({ name, shown: shownName(), field, typed }); }, take: order => site.take(order), onApprove(fn) { approved.add(fn); }, onDemo(fn) { arrived.add(fn); if (atDemo) fn({ shown: shownName(), field }); }, toStart: () => glide(0, 1800, () => input.focus({ preventScroll: true })) }; }
   return api();
 }

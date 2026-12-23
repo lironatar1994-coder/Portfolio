@@ -1,0 +1,26 @@
+/* Phone to screen: the QR card beside the demo, and the page a scanning phone gets. Joined to home.css by the build. */
+.show-split{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.scan{display:flex;align-items:center;gap:16px;margin-top:14px;padding:10px 10px 10px 20px;padding-inline:20px 10px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 18px 44px rgb(3 14 44/.34);animation:pop .5s var(--ease)}
+.scan[hidden]{display:none}
+.scan-code{position:relative;width:clamp(128px,19vh,186px);aspect-ratio:1}
+.scan-code svg{display:block;width:100%;height:100%;border-radius:5px;transition:opacity .4s,transform .5s var(--ease)}
+.show .scan-words{display:grid;margin:0;max-width:10em;font-size:17px;line-height:1.25;color:var(--ink)}
+.show .scan-words b{font:700 25px/1.1 var(--head);letter-spacing:-.035em}
+.scan-words span{margin-top:4px;font-size:17px;color:var(--mid)}
+/* once a phone is in, the code turns into that phone */
+.scan-code::after{content:'';position:absolute;inset:8% 27%;border:4px solid var(--dye);border-radius:14px;background:linear-gradient(var(--dye),var(--dye)) 50% 90%/34% 4px no-repeat,var(--pale);opacity:0;transform:scale(.6) rotate(-14deg);transition:opacity .4s,transform .6s cubic-bezier(.2,1.5,.4,1)}
+.is-linked .scan-code svg{opacity:0;transform:scale(.7)}
+.is-linked .scan-code::after{opacity:1;transform:rotate(-6deg);animation:ring 1.8s .7s infinite}
+@keyframes ring{0%,40%,100%{rotate:0deg}8%,24%{rotate:-5deg}16%,32%{rotate:5deg}}
+@media (max-width:899px),(max-height:620px){.scan{display:none}}
+
+/* the phone: nothing but their site and one line */
+.is-guest{height:100%;overflow:hidden;background:var(--dye)}
+.is-guest body>*:not(.guest){display:none!important}
+.guest{position:fixed;inset:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--dye)}
+.guest .site{flex:1;min-height:0;border-radius:0 0 26px 26px}
+.guest-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:10px 20px max(12px,env(safe-area-inset-bottom));color:#fff}
+.guest-bar b{font:700 21px/1.2 var(--head);letter-spacing:-.03em}
+.guest-bar[data-state=sent] b,.guest-bar[data-state=done] b{animation:pop .5s var(--ease)}
+.guest-bar a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:5px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap}
+.guest-bar a[hidden]{display:none}

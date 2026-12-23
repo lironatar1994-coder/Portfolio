@@ -23,6 +23,14 @@ An Israeli business owner about to spend thousands of shekels, often on a phone.
 - Say whose each project is: client, the studio's own, or a demo.
 - Everything interactive is honest: the owner's screen is a demonstration in the browser and says so by being theirs to operate.
 
+## What people take with them
+
+- The ad leaves the site as a real video, signed "נעשה ב־lawebs.co.il". It has to be good enough to post.
+- Phone to screen is real, not a simulation. If the service is down the card does not appear and the demo still works.
+- The last sky is the real one over Israel now, and wishes "שבת שלום" on Shabbat. Text over it is dark or white by measurement (`tone`), never a guess.
+- Sound is silent until asked for, and always one touch from silent again. Never start it by itself: this is a business site.
+- A name reaches the shared cloth only after the owner approves it.
+
 ## Colour
 
 | Token | Value | Use |

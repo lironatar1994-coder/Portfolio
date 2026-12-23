@@ -1,4 +1,4 @@
-import { createServer } from 'node:http';
+import { createServer, request as forward } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { watch } from 'node:fs';
 import { resolve, sep, extname } from 'node:path';
@@ -9,9 +9,15 @@ import { build, root } from './build.mjs';
 // search engines). Without this, every save left a noindex build in dist that could be committed by accident.
 process.env.SITE_ORIGIN ||= 'https://lawebs.co.il';
 const publicRoot = resolve(root, 'dist');
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml' };
+const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.webp':'image/webp', '.mp4':'video/mp4', '.m4a':'audio/mp4', '.aac':'audio/aac', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.woff2':'font/woff2', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml' };
 await build();
 const server = createServer(async (request,response) => {
+  // /live/ is the small service in server/ (phone to screen, the shared cloth). Nginx does this in production.
+  if (request.url.startsWith('/live/')) {
+    const up = forward({ host: '127.0.0.1', port: process.env.LIVE_PORT || 3195, path: request.url, method: request.method, headers: request.headers }, answer => { response.writeHead(answer.statusCode, answer.headers); answer.pipe(response); });
+    up.on('error', () => { if (!response.headersSent) response.writeHead(502); response.end(); });
+    response.on('close', () => up.destroy()); request.pipe(up); return;
+  }
   try {
     let pathname;
     try { pathname = decodeURIComponent(new URL(request.url,'http://localhost').pathname); } catch { response.writeHead(400).end(); return; }

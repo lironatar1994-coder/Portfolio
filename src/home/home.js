@@ -5,6 +5,11 @@ import { createSky } from './sky.js';
 import { startFilms } from './films.js';
 import { startOffer } from './offer.js';
 import { startWall } from './wall.js';
+import { startHost, startGuest, guestLink } from './phone.js';
+import { tell } from './tell.js';
+import { startSound } from './sound.js';
+import { startKeep } from './keep.js';
+import { moment } from './sun.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,6 +21,11 @@ const style = document.createElement('style');
 style.textContent = Object.values(fields).map(f => f.css).join('\n');
 document.head.append(style);
 
+// A phone that scanned the code on the big screen gets only its own site; everyone else gets the page.
+const guest = guestLink();
+if (guest) startGuest(guest, fields); else home();
+
+function home() {
 const stage = startStage({ fields, still });
 
 /* ---------- the WhatsApp message carries what the visitor built ---------- */
@@ -34,6 +44,7 @@ stage.onChange(({ name, field, typed }) => {
   links();
   $$('[data-biz-line]').forEach(el => { el.textContent = mine ? name : 'העסק שלכם'; });
   share.hidden = !mine;
+  $('.leave').href = mine ? `/cloth/#b=${encodeURIComponent(name)}` : '/cloth/';
 });
 links();
 let back = 0;
@@ -61,6 +72,16 @@ startFilms({ still });
 const offer = startOffer({ still });
 startWall($('.needs'), { still, ...offer });
 stage.onChange(({ shown, field }) => offer.dress({ name: shown, field }));
+if (!still) startHost(stage);
+const keep = startKeep($('.keep'));
+stage.onChange(({ shown, field }) => keep.dress({ name: shown, field }));
+
+/* ---------- sound: silent until asked for, and always one touch from silent again ---------- */
+const sound = $('.sound'), float = $('.sound-float');
+startSound(sound);
+const follow = () => { float.hidden = sound.getAttribute('aria-pressed') !== 'true'; };
+follow(); new MutationObserver(follow).observe(sound, { attributes: true, attributeFilter: ['aria-pressed'] });
+float.addEventListener('click', () => sound.click());
 
 /* ---------- the bot: a wink, once they have used the chat ---------- */
 const talk = $('.talk-chat');
@@ -113,10 +134,18 @@ if (!still) {
 
 /* ---------- thread, sea, sky ---------- */
 const sky = $('.sky'), verses = $$('.verse', sky);
+let scene = null;
+// The last sky is the one outside, over Israel, right now. ?now=2026-12-25T16:20+02:00 shows another moment.
+function look() {
+  const asked = new Date((new URLSearchParams(location.search).get('now') || '').replace(' ', '+') || NaN), now = moment(Number.isNaN(+asked) ? new Date() : asked);
+  scene?.setMoment(now); if (scene) sky.dataset.tone = scene.tone;
+  $('.rest').hidden = !now.shabbat;
+}
+look(); setInterval(look, 60000);
 const noSky = () => document.documentElement.classList.add('no-sky');
-let scene = null, skyOn = false, p = 0, slow = 0, last = 0;
+let skyOn = false, p = 0, slow = 0, last = 0;
 function rises(now) {
-  if (!skyOn) return;
+  if (!skyOn) { tell('quiet'); return; }
   requestAnimationFrame(rises);
   const box = rise.getBoundingClientRect(), room = box.height - innerHeight;
   const target = clamp(-box.top / room / .93);     // the last stretch holds the finished sky still
@@ -126,13 +155,13 @@ function rises(now) {
   verses.forEach((v, n) => { const hide = n !== on; v.classList.toggle('is-on', !hide); v.inert = hide; });
   const dt = now - last; last = now;
   if (dt < 200) { slow = slow * .92 + dt * .08; if (slow > 30) { slow = 16; scene.slower(); } }
-  scene.render(now, p);
+  scene.render(now, p); tell('sky', { p });
 }
 // Preparing the scene takes a moment of work, so it happens while the visitor is still reading the sections before it.
 function prepare() {
   scene = createSky($('canvas', sky));
   if (!scene) { noSky(); return; }
-  scene.size(); scene.render(0, 0);
+  scene.size(); look(); scene.render(0, 0);
   let h = sky.clientHeight;
   new IntersectionObserver(([e]) => { const was = skyOn; skyOn = e.isIntersecting; if (skyOn && !was) { last = performance.now(); requestAnimationFrame(rises); } }, { rootMargin: '10%' }).observe(rise);
   let w = innerWidth;
@@ -142,4 +171,5 @@ if (still) noSky();
 else {
   const soon = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { soon.disconnect(); (window.requestIdleCallback || setTimeout)(prepare, { timeout: 1200 }); } });
   for (const section of $$('.proof-reel, .talk, .rise')) soon.observe(section);
+}
 }

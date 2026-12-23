@@ -51,6 +51,13 @@
 @keyframes stamp{from{opacity:0;transform:scale(1.9)}}
 .n-ad .film-toggle{top:auto;bottom:calc(22px + var(--bar));inset-inline-end:22px;z-index:3;opacity:.8}
 
+/* keep the ad: the button fills with thread while the film is made */
+.keep{--part:0;position:absolute;z-index:3;bottom:calc(20px + var(--bar));inset-inline-end:80px;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border:0;border-radius:26px;overflow:hidden;background:#fff;color:var(--ink)!important;font-weight:800!important;font-size:18px!important;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .25s var(--ease)}
+.keep:hover{transform:scale(1.04)}
+.keep i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9cc0f5 0 3px,#b9d4fa 3px 6px);transform-origin:100% 50%;transform:scaleX(var(--part))}
+.keep svg,.keep span{position:relative}
+.keep[hidden]{display:none}
+
 /* sales that keep coming in */
 .n-sell{--bg:#a8401c;--fg:#fff8ec}
 .sell{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0 4vw}
@@ -134,7 +141,9 @@
   .ask-line h2{font-size:clamp(42px,13.4vw,64px)}
   .ask-line .btn{min-height:48px;padding:0 15px;font-size:16.5px}
   .n-ad .ask-line h2{font-size:clamp(38px,11.4vw,56px)}
-  .shot .line{font-size:clamp(60px,19vw,92px);bottom:calc(11vh + var(--bar))}
+  .shot .line{font-size:clamp(60px,19vw,92px);bottom:calc(86px + var(--bar))}
+  .keep{bottom:calc(16px + var(--bar));inset-inline-end:74px;min-height:50px}
+  .n-ad .film-toggle{bottom:calc(19px + var(--bar));inset-inline-end:16px}
   .strips{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
   .shot-wide>img{object-position:24% 50%}
   .sell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:14px}

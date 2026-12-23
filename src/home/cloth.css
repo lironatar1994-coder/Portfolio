@@ -1,0 +1,49 @@
+/* The cloth of everyone. The cloth is the page: everything else is a label sewn onto it. Loaded after home.css. */
+.all{overflow:hidden;overscroll-behavior:none;height:100vh;height:100svh}
+.all main{position:fixed;inset:0 0 auto;height:100vh;height:100lvh}      /* reaches under the phone's browser bar */
+.bolt{position:absolute;inset:0;width:100%;height:100%;background:#f1f3f6;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bolt.is-held{cursor:grabbing}
+.bolt:focus-visible{outline-offset:-4px}
+
+.tag,.sew,.near button{background:#fff;box-shadow:0 1px 1px rgb(11 29 58/.22),0 12px 32px rgb(11 29 58/.2);outline:1.5px dashed rgb(22 70 168/.5);outline-offset:-6px}
+.tag{position:fixed;z-index:3;top:clamp(12px,3vh,28px);inset-inline-start:clamp(12px,3vw,44px);display:flex;align-items:center;gap:16px;padding:7px 24px;border-radius:5px}
+.tag .mark{margin:0;padding:12px 0}
+.tag h1{font-size:19px;letter-spacing:-.02em;line-height:1;padding-inline-start:16px;border-inline-start:1.5px solid var(--line)}
+
+.sew{position:absolute;z-index:3;inset-inline:0;bottom:calc(clamp(14px,3.4vh,34px) + var(--bar) + var(--keys,0px));width:min(100% - 24px,600px);margin-inline:auto;padding:16px 18px 12px;border-radius:6px}
+.sew-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.sew input{width:100%;min-height:58px;padding:0 16px;border:0;border-radius:4px;background:var(--linen);box-shadow:inset 0 0 0 1.5px var(--ink);font:700 21px/1 var(--head)}
+.sew input::placeholder{color:#5b6d8d;font-weight:400;opacity:1}
+.sew input:focus{outline:3px solid var(--dye);outline-offset:0;background:#fff}
+.sew .btn{min-height:58px;padding:0 26px;font-size:19px}
+.sew .btn[aria-disabled=true]{background:var(--dye-deep);cursor:progress}
+.sew-note{min-height:26px;margin-top:7px;padding-inline:4px;font-size:16.5px;line-height:26px;font-weight:600;color:var(--mid);text-align:center}
+.sew-note.is-woven{color:var(--dye);font-weight:700}
+.sew-note.is-wrong{color:#a3201f}
+
+.near{position:absolute;z-index:3;bottom:calc(clamp(14px,3.4vh,34px) + var(--bar));inset-inline-start:clamp(12px,3vw,44px);display:grid;gap:8px}
+.near button{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:5px;color:var(--dye);outline-offset:-5px;font-size:19px}
+.near button:hover{background:var(--linen)}
+.near button:focus-visible{outline:3px solid var(--dye);outline-offset:2px}
+
+@media (max-width:899px){
+  .tag{gap:12px;padding:3px 18px;inset-inline-start:12px}
+  .tag .mark{font-size:22px}.tag h1{font-size:17px;padding-inline-start:12px}
+  .sew{padding:14px 14px 9px}
+  .sew-row{gap:8px}
+  .sew input{min-height:54px;padding:0 13px;font-size:18px}
+  .sew .btn{min-height:54px;padding:0 17px;font-size:17px}
+  .sew-note{margin-top:5px;font-size:16px}
+  .near{top:clamp(12px,3vh,28px);bottom:auto;inset-inline:auto 12px;display:flex}
+  .near button{width:46px;height:46px}
+}
+
+/* No WebGL: the same names, large, on white. */
+.no-loom .all{overflow:auto;height:auto}
+.no-loom .all main{position:static;height:auto}
+.no-loom .sew{position:fixed;bottom:calc(14px + var(--keys,0px))}
+.no-loom .bolt,.no-loom .near{display:none}
+.names:not(.sr){display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em .7em;padding:120px var(--gut) calc(190px + var(--bar));font:700 clamp(30px,5vw,64px)/1.15 var(--head);letter-spacing:-.03em;color:var(--dye)}
+.names:not(.sr) li{overflow-wrap:anywhere;min-width:0}
+.names:not(.sr) li:nth-child(3n+1){font-size:1.7em}
+.names:not(.sr) li:nth-child(5n+3){font-size:.62em}

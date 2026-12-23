@@ -51,6 +51,7 @@ export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} 
 
   const flowEl = () => root.querySelector('.flow');
   const total = () => [...picked].reduce((sum, [i, q]) => sum + (field.flow.items[i].price || 0) * q, 0);
+  const slot = o => typeof o === 'string' ? o : o.short ? `${o.label} ${o.short}` : o.label;
   const whenList = () => typeof field.flow.when.options === 'function' ? field.flow.when.options({ nextDays }) : field.flow.when.options;
 
   function open(preset) {
@@ -64,6 +65,13 @@ export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} 
   function close() {
     const el = flowEl(); step = ''; el.hidden = true; root.classList.remove('has-flow'); onStep('');
     lastFocus?.focus?.({ preventScroll: true });
+  }
+
+  function send(remote = 0) {
+    const lines = [...picked].map(([i, q]) => `${field.flow.items[i].name}${q > 1 ? ` × ${q}` : ''}`);
+    current = { id: ++serial, field: field.id, name, lines, when, total: total(), title: lines.join(', '), confirmed: false, items: [...picked], at: whenList().map(slot).indexOf(when), remote };
+    step = 'sent'; paint(); onStep(step); if (!remote) flowEl().querySelector('.flow-close')?.focus({ preventScroll: true });
+    onOrder(current);
   }
 
   function paint() {
@@ -96,12 +104,7 @@ export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} 
     } else if ((hit = at('[data-when]'))) { when = hit.dataset.when; paint(); flowEl().querySelector('.flow-slot.is-on')?.focus({ preventScroll: true }); }
     else if ((hit = at('[data-go]'))) {
       if (hit.dataset.go === 'when') { step = 'when'; paint(); onStep(step); flowEl().querySelector('.flow-slot')?.focus({ preventScroll: true }); }
-      else {
-        const lines = [...picked].map(([i, q]) => `${field.flow.items[i].name}${q > 1 ? ` × ${q}` : ''}`);
-        current = { id: ++serial, field: field.id, name, lines, when, total: total(), title: lines.join(', '), confirmed: false };
-        step = 'sent'; paint(); onStep(step); flowEl().querySelector('.flow-close')?.focus({ preventScroll: true });
-        onOrder(current);
-      }
+      else send();
     } else if (at('.flow-back')) { step = 'pick'; paint(); flowEl().querySelector('.flow-item')?.focus({ preventScroll: true }); }
     else if (at('.flow-close')) close();
     else if ((hit = at('[data-open]'))) open(hit.dataset.open === '' ? undefined : hit.dataset.open);
@@ -110,6 +113,13 @@ export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} 
 
   return {
     set, open, close,
+    /** Play an order that arrived from the visitor's own phone: items as [index, quantity], the hour as an index. */
+    take({ items, when: at, n }) {
+      const good = items.filter(([i, q]) => field.flow.items[i] && q > 0);
+      if (!good.length) return;
+      picked = new Map(field.flow.multi ? good : good.slice(0, 1)); const list = whenList(); when = slot(list[at] ?? list[0]); send(n);
+    },
+    get current() { return current; },
     confirm(id) { if (current && current.id === id) { current.confirmed = true; if (step === 'sent') paint(); } },
     get field() { return field; }, get name() { return name; }, get step() { return step; },
   };

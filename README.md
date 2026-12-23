@@ -15,6 +15,8 @@ npm install
 npm run dev          # http://127.0.0.1:4173, rebuilds on save
 npm run build
 npm run check
+npm run live          # the small service (phone to screen, the cloth) on port 3195; set ADMIN_KEY=local-test for /live/admin
+npm run test:unit    # the service and the sun
 npm run test:browser # needs the dev server running, uses Microsoft Edge
 ```
 
@@ -26,6 +28,11 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | What is said about each project | `src/home/work.mjs` (every claim was checked; keep it that way) |
 | The instant sites, one file per field | `src/home/sites/`, shared shell in `site-core.js` and `site-core.css` |
 | "Want an ad? Want to sell?" scenes | `src/home/offer.mjs` (markup), `offer.js` (behaviour), `ads.js` (words, colours and sample sales per field), `wall.js` (the woven transition) |
+| The ad as a real video | `keep.js` (the button), `adfilm.js` (draws, encodes), `vendor/mp4.js`, music in `public/audio/` from `scripts/make-ad-track.py` |
+| Phone to screen | `phone.js`, `qr.js` in the browser, `server/rooms.mjs` on the server |
+| The shared cloth, `/cloth/` | `cloth.mjs`, `cloth.js`, `cloth.css`; names and approval in `server/` |
+| The hour of the sky, Shabbat | `sun.js`; try another moment with `?now=2026-12-25T16:20+02:00` |
+| Sound | `sound.js` answers the moments announced through `tell.js` |
 | Client films, price and questions | `src/home/show.mjs`, `show.css` |
 | The woven cloth | `src/home/loom.js` |
 | The scroll choreography and the typed name | `src/home/stage.js` |
@@ -51,5 +58,9 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 ```
 
 It builds, checks, commits, pushes to GitHub, and then the server builds that exact revision, swaps it in and keeps the previous version as a backup.
+
+The same deploy updates the small service in `server/` (`scripts/deploy-live.sh`): `lawebs-live.service` on 127.0.0.1:3195, behind `/live/`. It restarts only when `server/` changed, and a failure there never takes the site down. Its data (`/var/lib/lawebs-live`) and settings (`/opt/lawebs-live/shared/lawebs-live.env`) stay on the server.
+
+**Approving names for the cloth:** https://lawebs.co.il/live/admin with the key after `#k=`, or typed on the page. The key is in the settings file on the server. A skipped or removed name is deleted after an hour.
 
 Photos of the instant sites were generated; prompts are in `docs/generated-images-v2.md`. Font licences sit beside the fonts.

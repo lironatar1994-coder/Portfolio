@@ -10,6 +10,7 @@ const i = {
   out: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17 7 7M7 16V7h9"/></svg>',
   down: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>',
   pause: '<svg class="i i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+  sound: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="wave" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="mute" d="m15.500 9.700 4.600 4.600m0-4.600-4.600 4.600"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   link: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/></svg>',
@@ -36,8 +37,10 @@ export function homePage({ studio, title, description, head, hash, media }) {
 <header class="top" id="top-bar">
   <a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a>
   <nav aria-label="ניווט ראשי"><a href="#offer">מה אפשר לבנות</a><a href="#work">עבודות</a><a href="#price">מחיר ושאלות</a></nav>
+  <button type="button" class="sound" aria-pressed="false" aria-label="להפעיל צליל">${i.sound}<span class="at-desk">עם צליל</span></button>
   <a class="btn" href="${wa}" ${newTab} data-wa aria-label="שיחה בוואטסאפ, נפתח בחלון חדש">${i.chat} וואטסאפ</a>
 </header>
+<button type="button" class="sound-float" aria-label="לכבות צליל" hidden>${i.sound}</button>
 <main id="main">
 
 <section class="act" aria-labelledby="hero-title"><div class="theatre">
@@ -56,7 +59,7 @@ export function homePage({ studio, title, description, head, hash, media }) {
   </div>
   <div class="tools"><p>סקיצה עבור <b data-biz>${esc(list[0].demo)}</b></p><label class="sr" for="tools-field">תחום</label><select id="tools-field">${list.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}</select><button type="button" class="tools-name">שם אחר</button><p class="tools-hint">${i.down} <span class="at-desk">גללו, זה הופך לטלפון</span><span class="at-phone">גללו ונזמין</span></p></div>
   <div class="show" data-step="customer">
-    <div class="show-step" data-step="customer"><h2 data-say="customer">עכשיו תזמינו אצל עצמכם.</h2><p>שלחו הזמנה מהטלפון, ותראו איפה היא נוחתת.</p><button type="button" class="btn btn-white show-order">לפתוח הזמנה</button></div>
+    <div class="show-step" data-step="customer"><h2 data-say="customer">עכשיו תזמינו אצל עצמכם.</h2><div class="show-split"><div><p>שלחו הזמנה מהטלפון, ותראו איפה היא נוחתת.</p><button type="button" class="btn btn-white show-order">לפתוח הזמנה</button></div><aside class="scan" aria-live="polite" hidden><div class="scan-code"></div><p class="scan-words"><b></b><span></span></p></aside></div></div>
     <div class="show-step" data-step="owner"><h2 data-say="owner">הגיע. עכשיו אתם בעלי העסק.</h2><p>נשאר רק לאשר.</p></div>
     <div class="show-step" data-step="done"><h2 data-say="done">ההודעה ללקוח יצאה לבד.</h2><p>ככה זה יעבוד גם אצלכם.</p></div>
   </div>
@@ -76,9 +79,9 @@ ${talkSection({ studio, wa, asks, icon: i })}
   <div class="verse"><h2>הצורך שלכם.</h2></div>
   <div class="verse"><h2>החזון שלכם.</h2></div>
   <div class="verse verse-end is-on"><h2 id="contact-title">היכולת שלנו.</h2>
-    <p><b data-biz-line>העסק שלכם</b> עולה לאוויר. שיחה קצרה, בלי עלות.</p>
+    <p><b class="rest" hidden>שבת שלום.</b> <b data-biz-line>העסק שלכם</b> עולה לאוויר. שיחה קצרה, בלי עלות.</p>
     <div class="end-act"><a class="btn" href="${wa}" ${newTab} data-wa>${i.chat} לכתוב בוואטסאפ</a><a class="call" href="tel:${studio.tel}"><span>או בטלפון</span> <bdi>${studio.phone}</bdi></a></div>
-    <button type="button" class="share" hidden>${i.link}<span>להעתיק קישור לסקיצה של <b data-biz></b></span></button></div>
+    <button type="button" class="share" hidden>${i.link}<span>להעתיק קישור לסקיצה של <b data-biz></b></span></button><a class="leave" href="/cloth/">להשאיר את השם בבד של כולם</a></div>
 </div></section>
 </main>
 <!--FOOTER-->
@@ -86,5 +89,5 @@ ${talkSection({ studio, wa, asks, icon: i })}
 }
 
 export const homeFooter = studio => `<footer class="foot"><a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a>
-  <nav class="footer-links" aria-label="ניווט בתחתית העמוד"><a href="/services/">השירותים</a><a href="/about/">על הסטודיו</a><a href="/#work">העבודות</a><a href="https://lawebs.co.il/cv/">כתיבת קורות חיים</a><a href="/privacy/">פרטיות</a><a href="/accessibility/">נגישות</a></nav>
+  <nav class="footer-links" aria-label="ניווט בתחתית העמוד"><a href="/services/">השירותים</a><a href="/about/">על הסטודיו</a><a href="/#work">העבודות</a><a href="/cloth/">הבד של כולם</a><a href="https://lawebs.co.il/cv/">כתיבת קורות חיים</a><a href="/privacy/">פרטיות</a><a href="/accessibility/">נגישות</a></nav>
   <p>© ${new Date().getFullYear()} LA webs, לירון עטאר. <a href="tel:${studio.tel}"><bdi>${studio.phone}</bdi></a></p></footer>`;
