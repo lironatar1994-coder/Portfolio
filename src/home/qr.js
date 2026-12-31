@@ -111,5 +111,5 @@ export function qrSvg(text,{label='QR'}={}){
  const m=qrMatrix(text),n=m.length+8;
  let d='';
  for(let y=0;y<m.length;y++)for(let x=0;x<m.length;x++)if(m[y][x])d+=`M${x+4} ${y+4}h1v1h-1z`;
- return `<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${label}"><rect width="${n}" height="${n}" fill="#fff"/><path fill="#0b1d3a" d="${d}"/></svg>`;
+ return `<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="${label}"><rect width="${n}" height="${n}" fill="#fff"/><path fill="#1a0c0d" d="${d}"/></svg>`;
 }

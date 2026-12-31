@@ -150,3 +150,129 @@ Prompt:
 Prompt:
 
 > Use your image generation tool to make one square 1024x1024 image that is a 2x2 contact sheet: exactly four separate photographs in four equal square quadrants, divided by one thin, perfectly straight, clean pure white gutter (about 12 px) through the exact centre horizontally and vertically, no outer border. All four share the same light direction, the same background and the same camera distance; one subject per quadrant, fully inside its own quadrant with breathing room around it, nothing crossing the gutter. All four are details of the same outdoor evening event on an old stone terrace in the Jerusalem hills at dusk: warm candle and string light against soft blue dusk, natural linen, olive branches. Top left: a close table detail with lit candles in plain glass on linen. Top right: one low flower arrangement of white flowers and olive branches in a clay bowl. Bottom left: a buffet of small plated desserts on a linen-covered table. Bottom right: rows of simple empty wooden chairs facing a plain white-cloth wedding canopy on four wooden poles, with string lights above. No people. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, natural Mediterranean daylight only, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. Absolutely no text, letters, numbers, logos, labels, signs, brand marks, packaging print, book titles, screens or watermarks anywhere in the frame.
+
+
+# New fields and missing item photos, 2027-01-01
+
+Same tool and look. Cut to size with `scripts/gen-photos.py`, which also makes the `-480` and `-s` versions used on the wall of sites.
+
+## auto-hero
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce47-1759-7e00-acc2-1511e39a308d`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, landscape 3:2, 1536x1024. Subject: a small, spotless independent car workshop in Israel in the evening. On the left, a deep red 1970s European coupe with real reflections in its paint stands on dark polished concrete, seen from a low three-quarter front angle, headlights off. Behind it a charcoal wall with a neat row of hand tools and one long warm strip light above. The rest of the room falls into soft darkness. Low 35mm view from knee height. Composition: the car fills the left 60 percent; the right 40 percent is calm dark charcoal wall and floor. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## fit-hero
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce48-4040-7e72-9732-abffe153f0df`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, landscape 3:2, 1536x1024. Subject: a boutique strength training studio in an old Tel Aviv industrial building at dawn. On the left, a steel rack with a loaded barbell, a row of matte black kettlebells and one red kettlebell on a black rubber floor, a thick rope hanging. Hard low sunlight cuts through one tall factory window on the left and draws a long bright shape over the floor, chalk dust hangs in the beam. Raw concrete wall. Low 28mm view. Composition: equipment and window in the left 60 percent; the right 40 percent is calm, dark raw concrete. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## stay-hero
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce48-fcec-7360-a219-861e05a69a73`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, landscape 3:2, 1536x1024. Subject: a small private guest cabin in the Upper Galilee hills at blue hour. On the left, a low cabin of pale timber and local limestone with one big window glowing warm from inside, a made bed with linen seen through it, and a small dark stone plunge pool in front with light steam and the reflection of the window. Olive trees and layered hills fading into the distance on the right. 35mm, eye level. Composition: cabin and pool in the left 60 percent; the right 40 percent is calm dusk sky and soft hills. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## estate-hero
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce49-a2c3-7620-8c78-f6c62a18be14`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, landscape 3:2, 1536x1024. Subject: a restored white Bauhaus apartment building in Tel Aviv in low golden evening sun, seen from the street, slightly from below: long rounded balconies, deep horizontal shadows, one balcony with a green plant and a folded towel. Ficus leaves blur softly in one upper corner. Deep clear blue-grey sky. Architectural 35mm, straight verticals. Composition: the building fills the left 60 percent; the right 40 percent is plain clear sky. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## auto-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4a-4039-7f92-94c6-d78e7ef61f14`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. Dark charcoal background, one soft light from the left. Top left: a new brake disc and red caliper on dark concrete. Top right: a car wheel standing upright, tyre and simple alloy rim, no logo. Bottom left: engine oil being poured from a plain metal jug, amber stream, no label. Bottom right: a deep red car door and side panel with water beads after polishing. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## fit-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4b-0cc6-73e1-8c43-d65cfc53474b`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. Raw concrete and black rubber floor, hard low sunlight. Top left: one matte black kettlebell with chalk marks. Top right: a barbell on the floor with black plates, close view. Bottom left: a rolled dark red yoga mat beside a wooden block. Bottom right: a pair of black boxing gloves hanging by their laces on a concrete wall. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## stay-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4c-0817-7a23-a512-e2976f838293`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. A private limestone and pale timber guest cabin in the Galilee. Top left: a made bed with creased natural linen beside a window with olive trees. Top right: a small dark stone plunge pool at dusk with steam. Bottom left: a breakfast table outside with bread, cheeses, olives, chopped salad and coffee. Bottom right: a wood stove burning in a stone corner with a woven armchair. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## estate-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4c-cd90-70e2-b9b0-1603fe5a96b6`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. Homes for sale in Israel, architectural photography, straight verticals, late afternoon sun. Top left: a bright empty living room with a wide balcony door and sea far away. Top right: a rooftop terrace with plants and white city roofs. Bottom left: a stone house with a small garden and a lemon tree. Bottom right: a modern oak kitchen with an island and big window. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## law-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4e-eaf2-7981-8c0a-634ddf30ed3b`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. A quiet professional office in a restored 1930s Bauhaus building in Tel Aviv, walnut and brass, warm late afternoon light, long shadows. Top left: two empty leather chairs facing each other across a small round table with two glasses of water. Top right: a fountain pen lying on a closed plain cream paper folder, close view. Bottom left: a ring of old brass keys on a walnut desk. Bottom right: a curved staircase with a dark handrail and sunlight. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## clinic-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce4f-ef8c-7c10-8cf4-77149cfe95ae`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. A calm private clinic in Israel, pale wood, white cotton, soft morning light, olive green. Top left: two pale oak armchairs with a small table and a glass of water by a linen curtain. Top right: folded white cotton towels and a small bowl of river stones. Bottom left: a child's wooden toy and a small stool on a light oak floor. Bottom right: a treatment bed with a folded knitted blanket beside a window with an olive tree. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.
+
+## service-items
+
+- Tool: Codex image_generation
+- Date: 2027-01-01
+- Reference: none
+- Codex thread: `01a2ce50-fae7-74a1-b0a8-f94f175624d9`
+
+Prompt:
+
+> Use your image generation tool to make one photograph, square 1:1, 1024x1024: a contact sheet of four separate photographs in an exact 2x2 grid, separated by a plain white gutter 16 pixels wide, all four shot in the same place, light and style. Home repair, blue-grey tiles and copper, honest daylight. Top left: a clean kitchen tap with running water. Top right: copper pipes and a brass valve on a plastered wall. Bottom left: an open steel toolbox with wrenches in order on a tiled floor. Bottom right: a rooftop solar water heater with white tank, plain, against a blue sky. Look: an unretouched frame from a top commercial photographer working on location in Israel, full-frame camera, true materials with small real imperfections, honest colour, natural contrast, fine sensor grain. No AI gloss, no plastic surfaces, no HDR, no glow, no oversaturation, no teal-and-orange grade. No people. Absolutely no text, letters, numbers, logos, car badges, licence plates, labels, signs, brand marks, screens or watermarks anywhere in the frame. No border.

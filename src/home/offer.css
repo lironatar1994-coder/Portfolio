@@ -1,4 +1,4 @@
-/* "Want an ad? Here is yours." Five full-screen scenes woven over each other. Joined to home.css by the build. */
+/* "Want an ad? Here is yours." Four full-screen scenes woven over each other. Joined to home.css by the build. */
 .wall{height:calc((var(--scenes) + .55)*110vh);height:calc((var(--scenes) + .55)*110lvh)}
 .wall-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 .scene{--in:0%;--rib:calc(100vh/11);position:absolute;inset:0;visibility:hidden;display:flex;flex-direction:column;gap:clamp(14px,3.4vh,38px);padding:clamp(24px,6vh,64px) var(--gut) calc(clamp(22px,5vh,54px) + var(--bar));background:var(--bg);color:var(--fg);
@@ -16,7 +16,7 @@
 @keyframes pop{from{opacity:0;transform:scale(.7)}}
 
 /* an ad, cut on the spot from the visitor's name and field */
-.n-ad{--bg:#0b0f18;--fg:#fff}
+.n-ad{--bg:#140a0b;--fg:#fff}
 .n-ad .ask-line{position:relative;z-index:2}
 .n-ad .ask-line h2{font-size:clamp(46px,min(7.4vw,14vh),130px);text-shadow:0 2px 30px rgb(0 0 0/.35)}
 .ad,.shot,.shot>img,.strips{position:absolute;inset:0;width:100%;height:100%}
@@ -30,7 +30,7 @@
 .shot-close>img{object-position:22% 60%;transform-origin:20% 65%}
 .shot-close.is-on>img{animation:track 1.6s cubic-bezier(.3,.5,.4,1) both}
 @keyframes track{from{transform:scale(1.9) translateX(-7%)}to{transform:scale(1.7) translateX(3%)}}
-.shot::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(6 9 16/.62),rgb(6 9 16/.02) 40%,rgb(6 9 16/.12) 58%,rgb(6 9 16/.8))}
+.shot::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(12 6 7/.62),rgb(12 6 7/.02) 40%,rgb(12 6 7/.12) 58%,rgb(12 6 7/.8))}
 .shot-end::after{display:none}
 .strips{display:grid;grid-template-columns:repeat(4,1fr)}
 .strips div{overflow:hidden;min-height:0;min-width:0}
@@ -54,7 +54,7 @@
 /* keep the ad: the button fills with thread while the film is made */
 .keep{--part:0;position:absolute;z-index:3;bottom:calc(20px + var(--bar));inset-inline-end:80px;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border:0;border-radius:26px;overflow:hidden;background:#fff;color:var(--ink)!important;font-weight:800!important;font-size:18px!important;font-variant-numeric:tabular-nums;cursor:pointer;transition:transform .25s var(--ease)}
 .keep:hover{transform:scale(1.04)}
-.keep i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#9cc0f5 0 3px,#b9d4fa 3px 6px);transform-origin:100% 50%;transform:scaleX(var(--part))}
+.keep i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffb3a6 0 3px,#ffc8be 3px 6px);transform-origin:100% 50%;transform:scaleX(var(--part))}
 .keep svg,.keep span{position:relative}
 .keep[hidden]{display:none}
 
@@ -79,51 +79,30 @@
 .sell .again{justify-self:start;min-height:56px;padding:0 28px;border:0;border-radius:28px;background:var(--fg);color:var(--bg);font-weight:800;font-size:19px;cursor:pointer;transition:transform .25s var(--ease)}
 
 /* CRM */
-.n-crm{--bg:#061733;--fg:#fff}
+.n-crm{--bg:#1d080c;--fg:var(--bone)}
 .crm{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,3vh,30px)}
 .crm-cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.crm .col{padding:16px;border-radius:10px;background:rgb(255 255 255/.07)}
+.crm .col{padding:16px;border-radius:10px;background:rgb(255 220 210/.075)}
 .crm h3{display:flex;justify-content:space-between;margin-bottom:14px;font-size:20px}
-.crm h3 span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:15px;background:rgb(255 255 255/.16);font-size:17px}
+.crm h3 span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:15px;background:var(--dye);color:#fff;font-size:17px}
 .crm ul{display:grid;gap:10px;align-content:start}
 .crm li{position:relative}
-.crm li button{display:grid;width:100%;padding:14px 16px;border:0;border-radius:7px;background:#fff;color:var(--ink);text-align:start;line-height:1.3;cursor:pointer;transition:background .2s,transform .25s var(--ease)}
-.crm li button:hover{background:var(--pale)}
+.crm li button{display:grid;width:100%;padding:14px 16px;border:0;border-radius:7px;background:var(--bone);color:var(--ink);text-align:start;line-height:1.3;cursor:pointer;transition:background .2s,transform .25s var(--ease)}
+.crm li button:hover{background:#fff;transform:translateY(-3px)}
 .crm li b{font-size:19px}.crm li small{font-size:17px;color:var(--mid)}
-.crm .col:last-child{background:rgb(70 190 130/.2)}.crm .col:last-child li button{background:#d9f5e4}
-.crm-sum{display:flex;align-items:baseline;gap:24px;font-size:clamp(20px,1.8vw,27px);color:#c9daf0}
+.crm .col:last-child{background:rgb(70 190 130/.2)}.crm .col:last-child h3 span{background:#1f8a56}.crm .col:last-child li button{background:#d9f5e4}
+.crm-sum{display:flex;align-items:baseline;gap:24px;font-size:clamp(20px,1.8vw,27px);color:var(--ash)}
 .crm-sum output{font:700 clamp(56px,min(8.4vw,15vh),140px)/.9 var(--head);letter-spacing:-.06em;color:#fff;font-variant-numeric:tabular-nums}
 
 .crm-sum{gap:14px}.crm-sum span{margin-inline-end:10px}.crm-sum b{font-size:1.7em;color:#fff}
 
-/* automation: a pulse runs along the thread and every stop does its job */
-.n-auto{--bg:#f6f9fd;--fg:#0b1d3a}
-.auto{--run:4.4s;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:18px}
-.yarn,.auto ol{grid-area:1/1;width:min(100%,130vh);aspect-ratio:1000/420}
-.yarn{fill:none;stroke-linecap:round;overflow:visible}
-.yarn-rest{stroke:#cddcf0;stroke-width:9}
-.yarn-run{stroke:var(--dye);stroke-width:11;stroke-dasharray:100;stroke-dashoffset:100}
-.is-live .yarn-run{animation:thread var(--run) linear forwards}
-@keyframes thread{to{stroke-dashoffset:0}}
-.auto ol{position:relative}
-.auto li{--at:calc(var(--run)*(.02 + var(--n)*.196));position:absolute;right:calc(2% + var(--n)*19.2%);top:21.4%;width:21%;transform:translate(50%,-50%);display:grid;justify-items:center;gap:2px;padding:44px 12px 16px;border-radius:12px;background:#fff;text-align:center;line-height:1.25;box-shadow:0 10px 34px rgb(11 29 58/.12)}
-.auto li:nth-child(even){top:78.6%}
-.auto li:first-child{transform:translate(0,-50%)}
-.auto li b{font-size:clamp(17px,1.6vw,24px)}
-.auto li span{color:var(--mid);font-size:clamp(15px,1.2vw,18px)}
-.auto li i{position:absolute;top:-22px;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#cddcf0;color:#fff;font-size:26px}
-.is-live li{animation:arrive .6s var(--at) var(--ease) backwards}
-.is-live li i{animation:light .5s var(--at) var(--ease) forwards}
-@keyframes arrive{from{opacity:.3;scale:.86}}
-@keyframes light{40%{scale:1.35}100%{background:var(--dye)}}
-.auto .again{grid-row:2;min-height:54px;padding:0 26px;border:0;border-radius:27px;background:var(--dye);color:#fff;font-weight:700;font-size:18px;cursor:pointer;transition:transform .25s var(--ease)}
 .again:hover{transform:scale(1.04)}
 
 /* anything else */
-.n-any{--bg:#050c1a;--fg:#fff}
+.n-any{--bg:#0c0506;--fg:#fff}
 .flash,.flash>div,.flash img,.flash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .flash>div{opacity:0}.flash>div.is-on{opacity:1}
-.flash::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(5 12 26/.74),rgb(5 12 26/.05) 42%,rgb(5 12 26/.05) 58%,rgb(5 12 26/.84))}
+.flash::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(12 6 7/.95),rgb(12 6 7/.86) 24%,rgb(12 6 7/.1) 46%,rgb(12 6 7/.1) 58%,rgb(12 6 7/.92) 84%)}
 .n-any .ask-line{position:relative;flex:1;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:end}
 .n-any .ask-line h2{grid-column:1/-1;align-self:start}
 .word{font:700 clamp(44px,min(9vw,18vh),160px)/.95 var(--head);letter-spacing:-.055em;color:#fff}
@@ -133,7 +112,7 @@
 .still .wall,.still .wall-stage{height:auto;position:static;overflow:visible}
 .still .scene{position:relative;inset:auto;visibility:visible;min-height:92vh;-webkit-mask:none;mask:none}
 .still .shot-end{opacity:1}
-.still .yarn-run{stroke-dashoffset:0}.still .auto li i{background:var(--dye)}
+
 
 @media (max-width:899px){
   .scene{--rib:calc(100vh/15);padding-inline:16px}
@@ -158,17 +137,6 @@
   .crm ul{gap:7px}
   .crm li button{padding:8px 11px}.crm li b{font-size:17px}.crm li small{font-size:15.5px}
   .crm-sum{gap:8px;font-size:17px}.crm-sum span{margin-inline-end:auto}
-  .yarn{display:none}
-  .auto{justify-items:stretch;align-items:stretch;gap:14px}
-  .auto ol{width:auto;aspect-ratio:auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding-inline-start:52px}
-  .auto ol::before,.auto ol::after{content:'';position:absolute;inset-block:24px;right:20px;width:8px;border-radius:4px;background:#cddcf0}
-  .auto ol::after{background:var(--dye);transform-origin:50% 0;transform:scaleY(0)}
-  .is-live ol::after{animation:down var(--run) linear forwards}
-  @keyframes down{to{transform:scaleY(1)}}
-  .auto li,.auto li:nth-child(even),.auto li:first-child{position:relative;inset:auto;width:auto;transform:none;justify-items:start;padding:11px 16px;text-align:start}
-  .auto li i{top:50%;right:-50px;width:40px;height:40px;margin-top:-20px;font-size:20px;z-index:1}
-  .auto li b{font-size:19px}.auto li span{font-size:16px}
-  .auto .again{justify-self:center}
   .word{font-size:clamp(44px,14vw,70px)}
-  .flash::after{background:linear-gradient(rgb(5 12 26/.94),rgb(5 12 26/.7) 13%,transparent 27%,transparent 54%,rgb(5 12 26/.94) 76%,rgb(5 12 26))}
+  .flash::after{background:linear-gradient(rgb(12 5 6/.94),rgb(12 5 6/.7) 13%,transparent 27%,transparent 54%,rgb(12 5 6/.94) 76%,rgb(12 5 6))}
 }

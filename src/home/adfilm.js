@@ -9,7 +9,7 @@ import { mp4, readAac } from './vendor/mp4.js';
 const FPS = 30, BAR = 52 / FPS, BEAT = BAR / 4, CUTS = [0, 1, 2, 3, 5].map(n => n * BAR), FRAMES = 318;
 const W = 1080, H = 1920, SIDE = 84, FLOOR = 1560;             // stories put their own buttons over the bottom, so words stay above FLOOR
 const HEAD = '"Miriam Libre","Assistant",Arial,sans-serif', TEXT = '"Assistant","Segoe UI",Arial,sans-serif';
-const INK = '#0b1d3a', DYE = '#1646a8';
+const INK = '#1a0c0d', DYE = '#d5191b';
 
 // Where to look in each field's photograph: [centre x, centre y, width], as parts of the picture. The frame is always 9:16.
 // `cells` are for fields with one photograph, which get four different crops of it.
@@ -131,7 +131,7 @@ function linen(ctx) {
   t.fillStyle = '#fff'; t.fillRect(0, 0, T * N, T * N);
   for (let n = 0; n < N; n++) for (const along of [0, 1]) {
     const thick = .03 + Math.random() ** 2 * .075, gap = 1 + Math.random() * 1.6;
-    for (let m = 0; m < N; m++) { t.fillStyle = `rgb(52 78 122 / ${(thick * ((n + m) % 2 === along ? 1 : .45)).toFixed(3)})`; if (along) t.fillRect(m * T, n * T, T, gap); else t.fillRect(n * T, m * T, gap, T); }
+    for (let m = 0; m < N; m++) { t.fillStyle = `rgb(122 70 62 / ${(thick * ((n + m) % 2 === along ? 1 : .45)).toFixed(3)})`; if (along) t.fillRect(m * T, n * T, T, gap); else t.fillRect(n * T, m * T, gap, T); }
   }
   return ctx.createPattern(tile, 'repeat');
 }

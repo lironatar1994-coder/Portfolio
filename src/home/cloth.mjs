@@ -1,4 +1,4 @@
-// The cloth of everyone, /cloth/: one endless white cloth with the name of every business that asked to be in it.
+// The cloth of everyone, /cloth/: one endless dark cloth with the name of every business that asked to be in it.
 // The names come from /live/api/cloth, and cloth.js weaves them. The list is the same cloth in words, for screen readers
 // and for browsers that cannot draw it.
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -6,7 +6,7 @@ const sign = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 
 export function clothPage({ studio, hash, head, title, description }) {
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${head}
-<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/cloth.css">
+<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/rest.css"><link rel="stylesheet" href="/h/${hash}/cloth.css">
 <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still')</script>
 <script type="module" src="/h/${hash}/cloth.js"></script><noscript><style>.sew,.near{display:none}</style></noscript></head>
 <body class="lw all"><a class="skip" href="#sew-name">דלגו לשדה השם</a>

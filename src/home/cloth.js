@@ -75,7 +75,7 @@ export function createLayout({ tall = false } = {}) {
           else if (w <= c.w && h <= c.h) { c.w = w; c.h = h; }
         }
       }
-      if (++c.tried < 60) corners[kept++] = c;                   // sixty names did not fit: the hole stays white
+      if (++c.tried < 60) corners[kept++] = c;                   // sixty names did not fit: the hole stays bare
     }
     corners.splice(kept, k - kept);
     // Then it is pushed up against its neighbours, towards the middle.
@@ -336,7 +336,7 @@ function start() {
     if (!loom) { document.documentElement.classList.add('no-loom'); list.classList.remove('sr'); bring(await data); return; }
     Object.assign(cam, lay()); hands();
     if (!still) requestAnimationFrame(frame);
-    // A slow line gets white cloth first, and it is woven again when the names arrive.
+    // A slow line gets bare cloth first, and it is woven again when the names arrive.
     bring(await data); told = true; unroll();
     if (preset && layout.find(preset)) setTimeout(async () => { const it = layout.find(preset); await fly(spot(it)); press(it); }, still ? 0 : 2600);
     setInterval(async () => { if (!document.hidden) bring(await load().catch(() => [])).forEach(it => weave(it)); }, 60000);

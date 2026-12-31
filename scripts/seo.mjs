@@ -6,7 +6,7 @@ import { studio } from '../src/projects.mjs';
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const json = x => JSON.stringify(x).replaceAll('<', '\\u003c');
 const absolute = (path, origin) => new URL(path, origin).href;
-export const shareImage = '/images/la-webs-share-tekhelet-20261222.jpg';
+export const shareImage = '/images/la-webs-share-shani-20270101.jpg';
 
 export const texts = {
   cloth: ["הבד של כולם: העסקים שנארגו באתר | LA webs", "בד אחד גדול, ובו נארגים שמות של עסקים שביקרו באתר של LA webs. כתבו את השם שלכם, והוא ייארג לתוכו."],
@@ -33,11 +33,11 @@ function schema({ title, description, pathname, origin, kind }) {
 }
 
 /** Everything in <head> that describes a page to search engines and to WhatsApp previews. */
-export function describe({ title, description, pathname = '/', image = shareImage, origin, kind, themeColor = '#ffffff' }) {
+export function describe({ title, description, pathname = '/', image = shareImage, origin, kind, themeColor = '#0c0607' }) {
   const jpg = image.endsWith('.jpg');
   return `<meta name="theme-color" content="${themeColor}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="LA webs"><meta name="twitter:card" content="summary_large_image">
 ${origin && pathname !== '/404.html' ? `<link rel="canonical" href="${esc(absolute(pathname, origin))}"><meta property="og:url" content="${esc(absolute(pathname, origin))}"><meta property="og:image" content="${esc(absolute(image, origin))}">${jpg ? '<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}<script type="application/ld+json" data-seo="schema">${json({ '@context': 'https://schema.org', '@graph': schema({ title, description, pathname, origin, kind }) })}</script>` : '<meta name="robots" content="noindex,nofollow">'}
-<link rel="icon" href="/favicon.svg?v=tekhelet" type="image/svg+xml"><link rel="icon" href="/la-icon-tekhelet-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/la-icon-tekhelet-180.png" sizes="180x180">`;
+<link rel="icon" href="/favicon.svg?v=shani" type="image/svg+xml"><link rel="icon" href="/la-icon-shani-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/la-icon-shani-180.png" sizes="180x180">`;
 }
 
 export async function finishSite(folder, { origin, paths }) {

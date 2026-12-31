@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     channel: 'msedge',
+    // Draw on the graphics card, as visitors' browsers do. Without it the silk and the threads crawl and steps time out.
+    launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] },
     headless: true,
     locale: 'he-IL',
     timezoneId: 'Asia/Jerusalem',

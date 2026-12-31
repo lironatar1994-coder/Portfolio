@@ -1,4 +1,4 @@
-// Runs the five scenes. Each starts by itself when it fills the screen; the first real touch hands it to the visitor.
+// Runs the four scenes. Each starts by itself when it fills the screen; the first real touch hands it to the visitor.
 // Nothing pressed here is sent anywhere.
 import { ads, buyers } from './ads.js';
 import { tell } from './tell.js';
@@ -7,7 +7,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const plain = n => n.toLocaleString('en-US');
 const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
-const AD = 0, SELL = 1, CRM = 2, AUTO = 3, ANY = 4;
+const AD = 0, SELL = 1, CRM = 2, ANY = 3;
 
 /** Returns { enter(index), leave(index), dress({ name, field }) }. The wall calls the first two as scenes come and go. */
 export function startOffer({ still }) {
@@ -82,12 +82,6 @@ export function startOffer({ still }) {
   const restart = () => { if (columns.slice(0, 3).some(ul => ul.children.length)) return; start.forEach((people, k) => columns[k].append(...people)); tally(); };
   const advance = () => { const from = [columns[2], columns[1], columns[0]].find((ul, k) => ul.children.length > (k === 2 || !columns[0].children.length ? 0 : 1)); if (from) press($('button', from.lastElementChild)); };
 
-  /* ---------- the automation ---------- */
-  const auto = $('.auto', root), stops = [];
-  const fire = () => { again(auto, 'is-live'); stops.splice(0).forEach(clearTimeout); for (let n = 0; n < 5; n++) stops.push(setTimeout(() => tell('stop', { n }), 4400 * (.02 + n * .196))); };
-  $('.again', auto).addEventListener('click', fire);
-  if (still) auto.classList.add('is-live');
-
   /* ---------- anything else: films flash by ---------- */
   const any = $('.n-any', root), flashes = $$('.flash > div', any), word = $('.word', any);
   let at = 0;
@@ -114,15 +108,14 @@ export function startOffer({ still }) {
     [AD]: () => play(AD, [...beats, ...beats, ...beats, 0], k => cut(k % 4 && k < 12 ? k % 4 : k < 12 ? 0 : 3)),
     [SELL]: () => { reset(); play(SELL, rush, sale); },
     [CRM]: () => { restart(); play(CRM, [900, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 0], advance); },
-    [AUTO]: () => play(AUTO, [5200, 5200, 5200, 0], fire),
     [ANY]: () => { film(at, true); play(ANY, 1700, k => { if (k) flash(); }); },
   };
   function enter(n) {
     if (held.has(n) || touched.has(n) || timers.has(n) || (still && n !== ANY && n !== AD)) return;
     tell('scene', { n }); begin[n]();
   }
-  function leave(n) { if (n === AUTO) stops.splice(0).forEach(clearTimeout); tell('quiet'); clearTimeout(timers.get(n)); timers.delete(n); if (n === ANY) film(at, false); }
-  for (const n of [SELL, CRM, AUTO]) for (const e of ['pointerdown', 'keydown']) scenes[n].addEventListener(e, event => { if (event.isTrusted && !event.target.closest('.ask-line')) { touched.add(n); leave(n); } });
+  function leave(n) { tell('quiet'); clearTimeout(timers.get(n)); timers.delete(n); if (n === ANY) film(at, false); }
+  for (const n of [SELL, CRM]) for (const e of ['pointerdown', 'keydown']) scenes[n].addEventListener(e, event => { if (event.isTrusted && !event.target.closest('.ask-line')) { touched.add(n); leave(n); } });
   for (const [n, name] of [[AD, 'הפרסומת'], [ANY, 'הסרטונים']]) {
     const button = $('.film-toggle', scenes[n]);
     const mark = () => { scenes[n].classList.toggle('is-paused', held.has(n)); button.setAttribute('aria-label', `${held.has(n) ? 'הפעלת' : 'עצירת'} ${name}`); };

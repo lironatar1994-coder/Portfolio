@@ -7,5 +7,9 @@ import law from './law.js';
 import clinic from './clinic.js';
 import service from './service.js';
 import events from './events.js';
+import auto from './auto.js';
+import fit from './fit.js';
+import stay from './stay.js';
+import estate from './estate.js';
 
-export default Object.fromEntries([food, beauty, build, shop, law, clinic, service, events].map(f => [f.id, f]));
+export default Object.fromEntries([food, beauty, build, shop, auto, fit, stay, estate, law, clinic, service, events].map(f => [f.id, f]));

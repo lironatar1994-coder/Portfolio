@@ -1,29 +1,29 @@
-// LA webs home. Wires the stage (cloth, instant site, owner's screen), the films, the product reel and the sky.
+// LA webs home. The hero (hall, silk, the instant site) starts at once. Everything below it arrives in the quiet
+// afterwards, or when it is about to be seen, so the first screen never waits for the rest of the page.
 import fields from './sites/index.js';
 import { startStage, centre } from './stage.js';
-import { createSky } from './sky.js';
-import { startFilms } from './films.js';
-import { startOffer } from './offer.js';
-import { startWall } from './wall.js';
-import { startHost, startGuest, guestLink } from './phone.js';
-import { tell } from './tell.js';
-import { startSound } from './sound.js';
-import { startKeep } from './keep.js';
-import { moment } from './sun.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const still = document.documentElement.classList.contains('still');
 
-// Styles of the instant sites live with each site; add them once.
-const style = document.createElement('style');
-style.textContent = Object.values(fields).map(f => f.css).join('\n');
-document.head.append(style);
-
 // A phone that scanned the code on the big screen gets only its own site; everyone else gets the page.
-const guest = guestLink();
-if (guest) startGuest(guest, fields); else home();
+if (location.hash.startsWith('#r=')) import('./phone.js').then(({ guestLink, startGuest }) => { const guest = guestLink(); if (guest) startGuest(guest, fields); else home(); });
+else home();
+
+/** Run once the lower sections have their styles. */
+function styled(run) { document.documentElement.classList.contains('bare') ? addEventListener('dressed', run, { once: true }) : run(); }
+/** Run once the page is loaded and idle. */
+function quiet(run) {
+  const soon = () => (window.requestIdleCallback || setTimeout)(run, { timeout: 2500 });
+  document.readyState === 'complete' ? setTimeout(soon, 700) : addEventListener('load', () => setTimeout(soon, 700), { once: true });
+}
+/** Run once `el` is less than two screens away. */
+function near(el, run) {
+  const watch = new IntersectionObserver(([e]) => { if (e.isIntersecting) { watch.disconnect(); run(); } }, { rootMargin: '150% 0px' });
+  styled(() => watch.observe(el));
+}
 
 function home() {
 const stage = startStage({ fields, still });
@@ -39,8 +39,8 @@ function links() {
     a.href = text ? `${href.split('?')[0]}?text=${encodeURIComponent(text)}` : href;
   }
 }
-stage.onChange(({ name, field, typed }) => {
-  mine = typed && name ? { name, label: fields[field].label } : null;
+stage.onChange(({ name, field, typed, kind }) => {
+  mine = typed && name ? { name, label: kind || fields[field].label } : null;
   links();
   $$('[data-biz-line]').forEach(el => { el.textContent = mine ? name : 'העסק שלכם'; });
   share.hidden = !mine;
@@ -57,39 +57,38 @@ share.addEventListener('click', async () => {
 });
 
 /* ---------- header: steps aside during the show, returns when scrolling up ---------- */
-const bar = $('#top-bar'), act = $('.act'), show = $('.needs'), rise = $('.rise');
+const bar = $('#top-bar'), act = $('.act'), show = $('.needs'), rise = $('.rise'), journey = $('.journey');
 let lastY = scrollY;
 function header() {
   const y = scrollY, h = innerHeight, inAct = y < act.offsetTop + act.offsetHeight - h * .5;
-  const inSky = y > rise.offsetTop - 80 || (!still && y > show.offsetTop - 80 && y < show.offsetTop + show.offsetHeight - h);
-  const away = !bar.contains(document.activeElement) && (inAct ? !still && y > h * .06 : y > lastY + 2 ? true : y < lastY - 2 ? false : bar.classList.contains('is-away'));
-  bar.classList.toggle('is-away', away || inSky); bar.classList.toggle('is-solid', !inAct); lastY = y;
+  // before the lower sections are there, everything is the hero
+  const bare = document.documentElement.classList.contains('bare'), over = el => y > el.offsetTop - 80 && y < el.offsetTop + el.offsetHeight - h, inSky = !bare && (y > rise.offsetTop - 80 || (!still && (over(show) || over(journey))));
+  const away = !bar.contains(document.activeElement) && (inAct ? !still && $('.theatre').classList.contains('is-deep') : y > lastY + 2 ? true : y < lastY - 2 ? false : bar.classList.contains('is-away'));
+  bar.classList.toggle('is-away', away || inSky); bar.classList.toggle('is-solid', !inAct); bar.classList.toggle('at-hero', inAct); lastY = y;
 }
-addEventListener('scroll', header, { passive: true }); header();
+addEventListener('scroll', header, { passive: true }); header(); styled(header);
 bar.addEventListener('focusin', header);
 
-startFilms({ still });
-const offer = startOffer({ still });
-startWall($('.needs'), { still, ...offer });
-stage.onChange(({ shown, field }) => offer.dress({ name: shown, field }));
-if (!still) startHost(stage);
-const keep = startKeep($('.keep'));
-stage.onChange(({ shown, field }) => keep.dress({ name: shown, field }));
+quiet(() => import('./films.js').then(({ startFilms }) => startFilms({ still })));
+near($('.journey'), async () => {
+  const { startThread } = await import('./thread.js'), thread = startThread({ still });
+  stage.onChange(({ shown, field }) => thread.dress({ name: shown, field }));
+});
+near(show, async () => {
+  const [{ startOffer }, { startWall }, { startKeep }] = await Promise.all([import('./offer.js'), import('./wall.js'), import('./keep.js')]);
+  const offer = startOffer({ still }), keep = startKeep($('.keep'));
+  startWall(show, { still, ...offer });
+  stage.onChange(({ shown, field }) => { offer.dress({ name: shown, field }); keep.dress({ name: shown, field }); });
+});
+if (!still) quiet(() => import('./phone.js').then(({ startHost }) => startHost(stage)));
 
 /* ---------- sound: silent until asked for, and always one touch from silent again ---------- */
-const sound = $('.sound'), float = $('.sound-float');
-startSound(sound);
-const follow = () => { float.hidden = sound.getAttribute('aria-pressed') !== 'true'; };
-follow(); new MutationObserver(follow).observe(sound, { attributes: true, attributeFilter: ['aria-pressed'] });
-float.addEventListener('click', () => sound.click());
-
-/* ---------- the bot: a wink, once they have used the chat ---------- */
-const talk = $('.talk-chat');
-if (!still) talk.classList.add('is-waiting');
-talk.addEventListener('toggle', () => {
-  if (!talk.classList.contains('is-waiting') || talk.dataset.soon) return;
-  talk.dataset.soon = '1'; setTimeout(() => talk.classList.remove('is-waiting'), 1500);
-}, true);
+// The press itself has to start the sound (an iPhone insists), so its code is here long before the button is seen.
+quiet(() => import('./sound.js').then(({ startSound }) => {
+  const sound = $('.sound'), float = $('.sound-float'), follow = () => { float.hidden = sound.getAttribute('aria-pressed') !== 'true'; };
+  startSound(sound); follow(); new MutationObserver(follow).observe(sound, { attributes: true, attributeFilter: ['aria-pressed'] });
+  float.addEventListener('click', () => sound.click());
+}));
 
 /* ---------- the product reel: plays like stories until someone chooses ---------- */
 const reel = $('.reel'), tabs = $$('[role=tab]');
@@ -120,56 +119,12 @@ $('.reel-panels').addEventListener('click', event => {
 });
 new IntersectionObserver(([e]) => { e.isIntersecting ? run() : rest(); }, { threshold: .35 }).observe(reel);
 
-const sum = $('[data-count]');
-if (!still) {
-  const once = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    once.disconnect();
-    const to = +sum.dataset.count, t0 = performance.now();
-    const step = now => { const t = clamp((now - t0) / 1500); sum.textContent = (Math.round(to * (1 - (1 - t) ** 4) / 10) * 10).toLocaleString('en-US'); if (t < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }, { threshold: .6 });
-  once.observe(sum);
-}
-
-/* ---------- thread, sea, sky ---------- */
-const sky = $('.sky'), verses = $$('.verse', sky);
-let scene = null;
-// The last sky is the one outside, over Israel, right now. ?now=2026-12-25T16:20+02:00 shows another moment.
-function look() {
-  const asked = new Date((new URLSearchParams(location.search).get('now') || '').replace(' ', '+') || NaN), now = moment(Number.isNaN(+asked) ? new Date() : asked);
-  scene?.setMoment(now); if (scene) sky.dataset.tone = scene.tone;
-  $('.rest').hidden = !now.shabbat;
-}
-look(); setInterval(look, 60000);
-const noSky = () => document.documentElement.classList.add('no-sky');
-let skyOn = false, p = 0, slow = 0, last = 0;
-function rises(now) {
-  if (!skyOn) { tell('quiet'); return; }
-  requestAnimationFrame(rises);
-  const box = rise.getBoundingClientRect(), room = box.height - innerHeight;
-  const target = clamp(-box.top / room / .93);     // the last stretch holds the finished sky still
-  p += (target - p) * .12; if (Math.abs(target - p) < .0004) p = target;
-  const on = p < .29 ? 0 : p < .62 ? 1 : p < .85 ? -1 : 2;     // the open sea has a moment without words
-  if (sky.dataset.on !== `${on}`) sky.dataset.on = on;
-  verses.forEach((v, n) => { const hide = n !== on; v.classList.toggle('is-on', !hide); v.inert = hide; });
-  const dt = now - last; last = now;
-  if (dt < 200) { slow = slow * .92 + dt * .08; if (slow > 30) { slow = 16; scene.slower(); } }
-  scene.render(now, p); tell('sky', { p });
-}
-// Preparing the scene takes a moment of work, so it happens while the visitor is still reading the sections before it.
-function prepare() {
-  scene = createSky($('canvas', sky));
-  if (!scene) { noSky(); return; }
-  scene.size(); look(); scene.render(0, 0);
-  let h = sky.clientHeight;
-  new IntersectionObserver(([e]) => { const was = skyOn; skyOn = e.isIntersecting; if (skyOn && !was) { last = performance.now(); requestAnimationFrame(rises); } }, { rootMargin: '10%' }).observe(rise);
-  let w = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== w || Math.abs(sky.clientHeight - h) > 120) { w = innerWidth; h = sky.clientHeight; scene.size(); } });
-}
-if (still) noSky();
-else {
-  const soon = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { soon.disconnect(); (window.requestIdleCallback || setTimeout)(prepare, { timeout: 1200 }); } });
-  for (const section of $$('.proof-reel, .talk, .rise')) soon.observe(section);
-}
+/* ---------- the ending ---------- */
+near(rise, () => import('./finale.js').then(({ startFinale }) => startFinale({ still })));
+// ?now=2026-12-25T16:20+02:00 shows another moment: on Shabbat the ending says so.
+quiet(async () => {
+  const { moment } = await import('./sun.js'), asked = new Date((new URLSearchParams(location.search).get('now') || '').replace(' ', '+') || NaN);
+  const look = () => { $('.rest').hidden = !moment(Number.isNaN(+asked) ? new Date() : asked).shabbat; };
+  look(); setInterval(look, 60000);
+});
 }

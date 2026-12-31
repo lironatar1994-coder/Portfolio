@@ -1,4 +1,4 @@
-// The loom: a sheet of white cloth drawn thread by thread on the GPU. A name is woven into it in tekhelet as it is
+// The loom: a sheet of dark cloth drawn thread by thread on the GPU. A name is woven into it in scarlet as it is
 // typed, and the threads can be pulled out to uncover whatever sits behind the canvas.
 // One full-screen fragment shader. No library. All lengths are CSS pixels, y runs down.
 // The parts under ENDLESS are for the shared cloth at /cloth/: many names, and a camera that moves over them.
@@ -20,9 +20,9 @@ uniform vec4 uCam;            // the thread at the top left corner of the screen
 uniform vec4 uNew;            // the name being woven now, in threads: left, top, right, bottom
 #endif
 
-const vec3 LINEN = vec3(1., 1., 1.);
-const vec3 GAP   = vec3(.80, .86, .94);
-const vec3 DYE   = vec3(.072, .255, .640);
+const vec3 LINEN = vec3(.150, .086, .084);
+const vec3 GAP   = vec3(.052, .026, .027);
+const vec3 DYE   = vec3(.900, .090, .075);         // shani, scarlet
 
 float h1(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -50,7 +50,7 @@ vec2 shuttle(vec2 c){
   float ahead = row + along - run;
   return vec2(step(ahead, 0.), step(0., ahead) * step(ahead, .34) * step(abs(row - floor(run)), .1) * step(0., along) * step(along, 1.));
 }
-// Up close a thread is either dyed or white. Farther away the edge of a letter falls between two, so it stays smooth.
+// Up close a thread is either dyed or bare. Farther away the edge of a letter falls between two, so it stays smooth.
 float dyed(float v){ float soft = .34 * (1. - smoothstep(2.4, 4.4, uPitch * uDpr)); return smoothstep(.499 - soft, .5 + soft, v); }
 float nameAt(vec2 c){
   vec4 m = texel(c);
@@ -155,10 +155,10 @@ void main(){
   float fibV = sin((p.y * .9 - p.x * 2.6) * 2.4 + h1(cell.x) * 20.) * .5 + .5;
 
   float lot = h1(cell.y * 1.7 + 2.);                     // every dyed thread took the dye a little differently
-  vec3 dye = DYE * (.86 + lot * .30) + vec3(.0, .02, .05) * lot;
+  vec3 dye = DYE * (.86 + lot * .30) + vec3(.03, .015, .0) * lot;
 #ifdef ENDLESS
   vec4 here = texel(cell);                               // and every name came from a vat of its own
-  float vat = here.g > .3 ? mix(.70, 1.34, min(1., here.b / here.g)) : 1.;
+  float vat = here.g > .3 ? mix(.80, 1.16, min(1., here.b / here.g)) : 1.;
   dye *= vat;
 #endif
   vec3 cW = mix(LINEN * (.976 + .024 * h1(cell.y + 41.)), dye, inked);
@@ -169,7 +169,7 @@ void main(){
   vec3 H = normalize(L + vec3(0., 0., 1.));
   float gloss = pow(max(0., dot(normalize(nW), H)), 26.) * inked * .30 * dipW;
 
-  vec3 weft = cW * shW + gloss * vec3(.62, .78, 1.);
+  vec3 weft = cW * shW + gloss * vec3(1., .66, .56);
   vec3 warp = cV * shV;
 
   float topW = inWeft * mix(over, 1., 1. - inWarp);
@@ -179,7 +179,7 @@ void main(){
   // Folds: broad, cool shade in the valleys.
   float fold = dot(g, vec2(-.62, -.78));
   col *= 1. + min(fold, 0.) * .115 + max(fold, 0.) * .035;
-  col = mix(col, col * vec3(.90, .95, 1.015), smoothstep(-.1, 1.3, -fold) * .85);
+  col *= mix(1. + min(fold, 0.) * .22 + max(fold, 0.) * .34, 1., inked * .7);
 
   float ground = 1. - smoothstep(0., .05, uOpen);
   vec3 under = mix(GAP, dye * .55, inked) * (1. + min(fold, 0.) * .12);
@@ -191,10 +191,10 @@ void main(){
     vec2 size = vec2(textureSize(uMask, 0)), q = th + uCam.xy, e = vec2(.27, -.27) / (P * uDpr);
     vec4 m = .25 * (texture(uMask, (q + e.xx) / size) + texture(uMask, (q + e.xy) / size) + texture(uMask, (q + e.yx) / size) + texture(uMask, (q + e.yy) / size));
     float ink = uMix < 1. ? mix(m.r, m.g, shuttle(cell).x) : m.g;
-    vec3 flatDye = DYE * 1.02 * mix(.70, 1.34, m.b / max(.02, m.g));
-    vec3 flatCol = mix(vec3(.946, .952, .960), flatDye, smoothstep(.12, .88, ink));
+    vec3 flatDye = DYE * 1.02 * mix(.80, 1.16, m.b / max(.02, m.g));
+    vec3 flatCol = mix(vec3(.128, .073, .072), flatDye, smoothstep(.12, .88, ink));
     flatCol *= 1. + min(fold, 0.) * .115 + max(fold, 0.) * .035;
-    flatCol = mix(flatCol, flatCol * vec3(.90, .95, 1.015), smoothstep(-.1, 1.3, -fold) * .85);
+    flatCol *= mix(1. + min(fold, 0.) * .22 + max(fold, 0.) * .34, 1., ink * .7);
     col = mix(col, flatCol, afar * wf);
   }
 #endif
@@ -206,7 +206,7 @@ void main(){
     vec2 sc = floor(s / P); vec2 sf = abs(fract(s / P) - .5);
     float sh = max(weftThere(sc.y, px.x - 3., rows) * step(sf.y, .46), warpThere(sc.x, px.y - 4.5) * step(sf.x, .45));
     float a = sh * .26 * (1. - alpha);
-    col = mix(vec3(.03, .08, .18), col, alpha / max(.0001, alpha + a));
+    col = mix(vec3(.04, .01, .01), col, alpha / max(.0001, alpha + a));
     alpha += a;
   }
   o = vec4(clamp(col, 0., 1.) * alpha, alpha);
@@ -346,7 +346,7 @@ function endless({ gl, canvas, program, u, paint, farthest, maxDpr }) {
   const pen = document.createElement('canvas').getContext('2d', { alpha: false, willReadFrequently: true });
   pen.canvas.width = pen.canvas.height = TILE;
   const s = { w: 0, h: 0, x: 0, y: 0, p: 4, cols: 0, rows: 0, weave: 0, calm: 1, mix: 1, mixFrom: 0, mixMs: 1, fresh: { x0: 0, y0: 0, x1: 1, y1: 1 }, done: null, quality: 1, ptr: { x: -999, y: -999, push: 0, want: 0, tx: 0, ty: 0 } };
-  let held = [];            // which tile of the cloth each part of the mask holds: 'x,y', '~x,y' when it changed since, '' for white
+  let held = [];            // which tile of the cloth each part of the mask holds: 'x,y', '~x,y' when it changed since, '' for bare cloth
   const wrap = (v, n) => (v % n + n) % n;
   const slot = (x, y) => wrap(y, s.rows) * s.cols + wrap(x, s.cols);
   const put = (x, y, pixels) => gl.texSubImage2D(gl.TEXTURE_2D, 0, wrap(x, s.cols) * TILE, wrap(y, s.rows) * TILE, TILE, TILE, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -371,7 +371,7 @@ function endless({ gl, canvas, program, u, paint, farthest, maxDpr }) {
     paint(pen, { x: x * TILE, y: y * TILE, cols: TILE, rows: TILE });
     put(x, y, pen.canvas); held[slot(x, y)] = `${x},${y}`;
   }
-  // Paint what is in view, nearest to the middle first. What does not fit in this frame is white cloth for a moment.
+  // Paint what is in view, nearest to the middle first. What does not fit in this frame is bare cloth for a moment.
   function fill(budget) {
     const t0 = performance.now(), over = 45 / s.p;
     const x0 = Math.floor((s.x - over) / TILE), y0 = Math.floor((s.y - over) / TILE), x1 = Math.floor((s.x + s.w / s.p + over) / TILE), y1 = Math.floor((s.y + s.h / s.p + over) / TILE);

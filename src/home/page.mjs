@@ -1,7 +1,7 @@
 // The homepage, as HTML. Copy about real projects lives in work.mjs, the instant sites in sites/, the scenes in *.js.
-import { asks } from './work.mjs';
-import { reelSection, talkSection } from './show.mjs';
+import { reelSection } from './show.mjs';
 import { offerSection } from './offer.mjs';
+import { threadSection } from './thread.mjs';
 import fields from './sites/index.js';
 
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -13,12 +13,16 @@ const i = {
   sound: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="wave" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="mute" d="m15.500 9.700 4.600 4.600m0-4.600-4.600 4.600"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  prev: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+  next: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  drop: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   link: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/></svg>',
 };
 const list = Object.values(fields);
+const short = { food: 'אוכל', beauty: 'יופי', build: 'שיפוצים', shop: 'חנות', auto: 'רכב', fit: 'כושר', stay: 'צימר', estate: 'נדל״ן', law: 'משרד', clinic: 'קליניקה', service: 'שירות', events: 'אירועים' };
 const newTab = 'target="_blank" rel="noopener noreferrer"';
 
-export function homePage({ studio, title, description, head, hash, media }) {
+export function homePage({ studio, title, description, head, hash, media, first = [] }) {
   const wa = esc(studio.whatsapp);
   /** A silent film of the real product in use. It weaves itself in, plays only while visible, and can be paused. */
   const film = (slug, shape, label, { tall = false } = {}) => {
@@ -29,35 +33,43 @@ export function homePage({ studio, title, description, head, hash, media }) {
 
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${head}
 <link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/h/${hash}/home.css">
+<script>{const d=document,r=d.documentElement;r.classList.add('bare');window.dress=l=>{l.onload=null;const go=()=>{l.media='all';r.classList.remove('bare');const at=/^#[\\w-]+$/.test(location.hash)&&d.querySelector(location.hash);at&&at.scrollIntoView();dispatchEvent(new Event('dressed'))};const soon=()=>location.hash.length>1&&!location.hash.includes('=')?go():(window.requestIdleCallback||setTimeout)(go,{timeout:1500});d.readyState==='complete'?soon():addEventListener('load',()=>setTimeout(soon,350))}}</script><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/rest.css" media="print" onload="dress(this)">
 <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still')</script>
-<script type="module" src="/h/${hash}/home.js"></script><noscript><link rel="stylesheet" href="/h/${hash}/plain.css"></noscript></head>
+${first.map(f => `<link rel="modulepreload" fetchpriority="low" href="/h/${hash}/${f}">`).join('')}<script type="module" src="/h/${hash}/home.js"></script><noscript><link rel="stylesheet" href="/h/${hash}/rest.css"><link rel="stylesheet" href="/h/${hash}/plain.css"></noscript></head>
 <body class="lw">
 <a class="skip" href="#offer">דלגו לתוכן</a>
-<header class="top" id="top-bar">
+<header class="top at-hero" id="top-bar">
   <a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a>
-  <nav aria-label="ניווט ראשי"><a href="#offer">מה אפשר לבנות</a><a href="#work">עבודות</a><a href="#price">מחיר ושאלות</a></nav>
-  <button type="button" class="sound" aria-pressed="false" aria-label="להפעיל צליל">${i.sound}<span class="at-desk">עם צליל</span></button>
+  <nav aria-label="ניווט ראשי"><a href="#offer">מה אפשר לבנות</a><a href="#work">עבודות</a><a href="#contact">בואו נדבר</a></nav>
+  <button type="button" class="sound" aria-pressed="false" aria-label="להפעיל צליל">${i.sound}</button>
   <a class="btn" href="${wa}" ${newTab} data-wa aria-label="שיחה בוואטסאפ, נפתח בחלון חדש">${i.chat} וואטסאפ</a>
 </header>
 <button type="button" class="sound-float" aria-label="לכבות צליל" hidden>${i.sound}</button>
 <main id="main">
 
-<section class="act" aria-labelledby="hero-title"><div class="theatre">
+<section class="act" aria-labelledby="hero-title"><div class="theatre is-hall">
+  <canvas class="silk silk-back" aria-hidden="true"></canvas>
   <div class="frame"><div class="site" aria-label="סקיצת האתר"></div></div>
-  <canvas class="cloth" aria-hidden="true"></canvas>
+  <div class="hall" aria-hidden="true"></div>
+  <canvas class="silk silk-front" aria-hidden="true"></canvas>
   <div class="opening">
     <div class="open-copy">
-      <h1 id="hero-title"><span>הצורך שלכם. החזון שלכם.</span><span>היכולת שלנו.</span></h1>
-      <p><span class="at-desk">בניית אתרים ומערכות לעסקים. </span>כתבו את שם העסק, ותראו אותו הופך לאתר.</p>
+      <h1 id="hero-title">האתר שלכם כבר כאן.</h1>
+      <p>בניית אתרים ומערכות לעסקים</p>
     </div>
-    <div class="name-space"><p class="name-plain" aria-hidden="true"></p></div>
+    <div class="hall-space"><button type="button" class="dive" aria-label="להיכנס לאתר שבאמצע"></button><p class="steps" aria-hidden="true">${'<i></i>'.repeat(6)}<span>גוללים, האתר מתחלף</span></p></div>
     <form class="label" autocomplete="off">
-      <div class="label-row"><label class="sr" for="biz">שם העסק</label><input id="biz" type="text" name="biz" maxlength="28" placeholder="שם העסק שלכם" enterkeyhint="go" spellcheck="false"><button class="btn" type="submit">לארוג לי אתר</button></div>
-      <fieldset class="chips"><legend class="sr">תחום העסק</legend>${list.map((f, n) => `<label class="chip"><input type="radio" name="field" value="${f.id}"${n ? '' : ' checked'}><span>${f.label}</span></label>`).join('')}</fieldset>
+      <div class="label-row"><label class="ask-name" for="biz">מה שם העסק?</label><input id="biz" type="text" name="biz" maxlength="28" placeholder="למשל ${esc(list[0].demo)}" enterkeyhint="next" spellcheck="false">
+        <label class="ask-field" for="trade">מה התחום?</label><div class="trade"><input id="trade" type="text" role="combobox" aria-expanded="false" aria-controls="trade-list" aria-autocomplete="list" placeholder="כתבו או בחרו" enterkeyhint="go" spellcheck="false"><button type="button" class="trade-open" tabindex="-1" aria-label="כל התחומים">${i.drop}</button><ul id="trade-list" role="listbox" aria-label="תחומים" hidden></ul></div>
+        <button class="btn" type="submit" aria-label="להיכנס לאתר שלי"><span class="at-desk">להיכנס </span>לאתר שלי</button><i class="label-thread" aria-hidden="true"></i></div>
+      <fieldset class="chips"><legend class="sr">תחום העסק</legend>${list.map((f, n) => `<label class="chip"><input type="radio" name="field" value="${f.id}"${n ? '' : ' checked'}><span>${short[f.id] || f.label}</span></label>`).join('')}</fieldset>
     </form>
   </div>
-  <div class="tools"><p>סקיצה עבור <b data-biz>${esc(list[0].demo)}</b></p><label class="sr" for="tools-field">תחום</label><select id="tools-field">${list.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}</select><button type="button" class="tools-name">שם אחר</button><p class="tools-hint">${i.down} <span class="at-desk">גללו, זה הופך לטלפון</span><span class="at-phone">גללו ונזמין</span></p></div>
+  <div class="tools"><p>סקיצה עבור <b data-biz>${esc(list[0].demo)}</b></p>
+    <label class="sr" for="tools-field">תחום</label><select id="tools-field">${list.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}</select>
+    <div class="tools-design" role="group" aria-label="עיצוב"><button type="button" data-step="-1" aria-label="העיצוב הקודם">${i.prev}</button><p aria-live="polite"><b class="tools-look">מקורי</b> <span class="tools-count">1/6</span></p><button type="button" class="tools-more" data-step="1" aria-label="עיצוב אחר"><span class="at-desk">עיצוב אחר</span>${i.next}</button></div>
+    <div class="tools-tones" role="group" aria-label="צבעים">${[0, 1, 2].map(n => `<button type="button" data-tone="${n}" aria-pressed="${!n}" aria-label="צבעוניות ${n + 1}"></button>`).join('')}</div>
+    <button type="button" class="tools-name">שם אחר</button><p class="tools-hint">${i.down} <span class="at-desk">גללו, זה הופך לטלפון</span></p></div>
   <div class="show" data-step="customer">
     <div class="show-step" data-step="customer"><h2 data-say="customer">עכשיו תזמינו אצל עצמכם.</h2><div class="show-split"><div><p>שלחו הזמנה מהטלפון, ותראו איפה היא נוחתת.</p><button type="button" class="btn btn-white show-order">לפתוח הזמנה</button></div><aside class="scan" aria-live="polite" hidden><div class="scan-code"></div><p class="scan-words"><b></b><span></span></p></aside></div></div>
     <div class="show-step" data-step="owner"><h2 data-say="owner">הגיע. עכשיו אתם בעלי העסק.</h2><p>נשאר רק לאשר.</p></div>
@@ -68,20 +80,21 @@ export function homePage({ studio, title, description, head, hash, media }) {
   <p class="sr" id="stage-live" aria-live="polite"></p>
 </div></section>
 
+${threadSection({ wa, icon: i })}
+
 ${offerSection({ wa, icon: i, media })}
 
 ${reelSection({ media, film, icon: i })}
 
-${talkSection({ studio, wa, asks, icon: i })}
-
-<section class="rise contact" id="contact" aria-labelledby="contact-title"><div class="sky">
+<section class="rise contact" aria-labelledby="contact-title"><script>if(!document.documentElement.classList.contains('still'))document.currentScript.parentElement.classList.add('is-live')</script><i id="contact" class="fin-end" aria-hidden="true"></i><div class="fin verse-end">
   <canvas aria-hidden="true"></canvas>
-  <div class="verse"><h2>הצורך שלכם.</h2></div>
-  <div class="verse"><h2>החזון שלכם.</h2></div>
-  <div class="verse verse-end is-on"><h2 id="contact-title">היכולת שלנו.</h2>
-    <p><b class="rest" hidden>שבת שלום.</b> <b data-biz-line>העסק שלכם</b> עולה לאוויר. שיחה קצרה, בלי עלות.</p>
-    <div class="end-act"><a class="btn" href="${wa}" ${newTab} data-wa>${i.chat} לכתוב בוואטסאפ</a><a class="call" href="tel:${studio.tel}"><span>או בטלפון</span> <bdi>${studio.phone}</bdi></a></div>
-    <button type="button" class="share" hidden>${i.link}<span>להעתיק קישור לסקיצה של <b data-biz></b></span></button><a class="leave" href="/cloth/">להשאיר את השם בבד של כולם</a></div>
+  <div class="fin-see">
+    <ul class="fin-tags" role="list" aria-label="מה אנחנו בונים"><li>האתר</li><li>הפרסומת</li><li>החנות</li><li>הלקוחות</li><li>האוטומציות</li></ul>
+    <div class="fin-word"><h2 id="contact-title">בואו נדבר.</h2></div>
+    <div class="fin-act"><a class="btn fin-go" href="${wa}" ${newTab} data-wa>${i.chat} לכתוב בוואטסאפ</a>
+      <p class="fin-say"><b class="rest" hidden>שבת שלום. </b>אנחנו כאן בשבילכם.</p><p>שיחה קצרה על <span data-biz-line>העסק שלכם</span>, בלי עלות.</p>
+      <div class="fin-links"><a class="call" href="tel:${studio.tel}"><bdi>${studio.phone}</bdi></a><button type="button" class="share" hidden>${i.link}<span>להעתיק קישור לסקיצה של <b data-biz></b></span></button><a class="leave" href="/cloth/">להשאיר את השם בבד של כולם</a></div></div>
+  </div>
 </div></section>
 </main>
 <!--FOOTER-->

@@ -5,15 +5,19 @@ import { test, expect } from '@playwright/test';
 
 const pack = text => Buffer.from(text).toString('base64url');
 
+// The sections under the hero arrive a moment after it (class "bare" on <html> until then).
+const whole = page => page.waitForFunction(() => !document.documentElement.classList.contains('bare'));
+const open = async (page, path) => { await page.goto(path); await whole(page); };
+
 test('an order tapped on a scanned phone lands on the big screen, and the approval goes back', async ({ page, browser, request, baseURL }, info) => {
   test.skip(info.project.name !== 'desktop', 'the big screen is a computer');
   const health = await request.get('/live/api/health').catch(() => null);
   test.skip(!health?.ok(), 'the live service is not running');
 
   const made = page.waitForResponse(r => r.url().endsWith('/live/api/rooms') && r.request().method() === 'POST');
-  await page.goto(`/#b=${encodeURIComponent('נגריית דוד')}&f=build`);
+  await open(page, `/#b=${encodeURIComponent('נגריית דוד')}&f=build`);
   await page.waitForTimeout(400);
-  await page.evaluate(() => scrollTo(0, innerHeight * 2.2));
+  await page.evaluate(() => scrollTo(0, innerHeight * 4.36));
   const { id } = await (await made).json();
   await expect(page.locator('.scan svg')).toBeVisible();
 
@@ -49,9 +53,9 @@ test('an order tapped on a scanned phone lands on the big screen, and the approv
 
 test('the ad is kept as a real film of the business on the page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'one film is enough');
-  await page.goto(`/#b=${encodeURIComponent('קפה תמר')}&f=food`);
+  await open(page, `/#b=${encodeURIComponent('קפה תמר')}&f=food`);
   await page.waitForTimeout(400);
-  await page.evaluate(() => scrollTo(0, innerHeight * 1.05));
+  await page.evaluate(() => scrollTo(0, innerHeight * 3.21));
   await page.waitForTimeout(400);
   await page.evaluate(() => { const e = document.querySelector('.needs'); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * .2); });
   const saved = page.waitForEvent('download');

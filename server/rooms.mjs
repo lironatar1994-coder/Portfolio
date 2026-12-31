@@ -2,7 +2,7 @@
 // Everything is in memory and only small whole numbers pass through: no names, no text, nothing to keep.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-export const FIELDS = ['food', 'beauty', 'build', 'shop', 'law', 'clinic', 'service', 'events'];
+export const FIELDS = ['food', 'beauty', 'build', 'shop', 'law', 'clinic', 'service', 'events', 'auto', 'fit', 'stay', 'estate'];
 const hash = text => createHash('sha256').update(String(text)).digest();
 /** Compares hashes, so neither the length nor the first different letter shows in the time it takes. */
 export const same = (given, wanted) => timingSafeEqual(hash(given), hash(wanted));

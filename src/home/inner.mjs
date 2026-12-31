@@ -1,8 +1,8 @@
 // Every page except the homepage and the paid landing pages: project pages, services, about, legal, 404.
-// Same type, same blue, same films as the homepage, with no show to sit through.
+// Same type, same scarlet, same films as the homepage, with no show to sit through.
 import { projects } from '../projects.mjs';
 import { services, projectSearchTitles, projectService } from '../seo-content.mjs';
-import { clients, products } from './work.mjs';
+import { clients, products, stage } from './work.mjs';
 import { homeFooter } from './page.mjs';
 
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -16,17 +16,20 @@ const pause = '<svg class="i i-pause" viewBox="0 0 24 24" aria-hidden="true"><pa
 const told = [...clients, ...products];
 export const cases = told.map(t => ({ ...projects.find(p => p.slug === t.slug), ...t }))
   .concat(projects.filter(p => !told.some(t => t.slug === p.slug)).map(p => ({ ...p, name: p.hebrew, tag: 'מיזם של הסטודיו', line: p.headline, text: p.description })));
+/** The same pages in the order of the homepage: the new sites first. */
+const rank = p => (stage.findIndex(x => x.slug === p.slug) + 1) || 99;
+const inOrder = [...cases].sort((a, b) => rank(a) - rank(b));
 export const caseService = p => services.find(s => s.slug === (projectService[p.slug] || 'web-apps'));
 
 export function createInner({ studio, hash, media, head }) {
   const wa = esc(studio.whatsapp);
   const shell = ({ title, description, body, path, image }) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${head(title, description, { pathname: path, image })}
-<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/inner.css">
+<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/rest.css"><link rel="stylesheet" href="/h/${hash}/inner.css">
 <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still')</script><script type="module" src="/h/${hash}/inner.js"></script></head>
 <body class="lw inner"><a class="skip" href="#main">דלגו לתוכן</a>
-<header class="top is-solid" id="top-bar"><a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a><nav aria-label="ניווט ראשי"><a href="/#work">עבודות</a><a href="/#offer">מה אפשר לבנות</a><a href="/#price">מחיר ושאלות</a></nav><a class="btn" href="${wa}" ${newTab} aria-label="שיחה בוואטסאפ, נפתח בחלון חדש">${chat} וואטסאפ</a></header>
+<header class="top is-solid" id="top-bar"><a class="mark" href="/" aria-label="LA webs, לעמוד הבית">LA<span>webs</span></a><nav aria-label="ניווט ראשי"><a href="/#work">עבודות</a><a href="/#offer">מה אפשר לבנות</a><a href="/#contact">בואו נדבר</a></nav><a class="btn" href="${wa}" ${newTab} aria-label="שיחה בוואטסאפ, נפתח בחלון חדש">${chat} וואטסאפ</a></header>
 <main id="main">${body}</main>
-<section class="contact ask" aria-labelledby="ask-title"><h2 id="ask-title">בואו נראה איך זה נראה אצלכם.</h2><p>כתבו את שם העסק בעמוד הבית ותקבלו סקיצה חיה תוך שניות. או פשוט ספרו לנו עליו.</p><div class="end-act"><a class="btn btn-white" href="/">לארוג לי אתר</a><a class="call" href="${wa}" ${newTab}>נדבר על הפרויקט שלכם</a></div></section>
+<section class="contact ask" aria-labelledby="ask-title"><h2 id="ask-title">בואו נראה איך זה נראה אצלכם.</h2><p>כתבו את שם העסק בעמוד הבית ותקבלו סקיצה חיה תוך שניות. או פשוט ספרו לנו עליו.</p><div class="end-act"><a class="btn btn-white" href="/">לבנות לי אתר</a><a class="call" href="${wa}" ${newTab}>נדבר על הפרויקט שלכם</a></div></section>
 ${homeFooter(studio)}</body></html>`;
 
   const film = (slug, shape, label) => {
@@ -43,7 +46,7 @@ ${homeFooter(studio)}</body></html>`;
     const notes = p.points ? `<dl class="facts">${p.points.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>` : `<p class="big">${p.text}</p>${p.idea ? `<h2>הרעיון</h2><p>${p.idea}</p>` : ''}${p.build ? `<h2>מה נבנה</h2><p>${p.build}</p>` : ''}`;
     const ask = `https://wa.me/${studio.tel.replace('+', '')}?text=${encodeURIComponent(`היי לירון, ראיתי את ${p.name} באתר שלכם ואשמח לדבר על משהו כזה לעסק שלי.`)}`;
     return shell({ path: `/work/${p.slug}/`, title: projectSearchTitles[p.slug] || `${p.name}: ${p.line || p.kind} | LA webs`, description: `${p.name}, ${p.tag}. ${p.line ? `${p.line} ` : ''}${p.text || p.points.map(x => x[0]).join(', ')}`.slice(0, 220), image: wide ? `/media/${p.slug}-wide.webp` : p.scope ? `/images/${p.slug}-desktop-20261004.webp` : undefined,
-      body: `<article class="case"><header class="page-head">${crumbs([['בית', '/'], ['עבודות', '/#work'], [p.name, null]])}<h1>${esc(p.name)}</h1><p class="line">${p.line || p.kind}</p><p class="whose">${p.tag}</p><div class="end-act"><a class="btn" href="${p.url}" ${newTab}>לאתר החי ${out}</a><a class="call" href="${esc(ask)}" ${newTab}>רוצים משהו כזה?</a></div></header>
+      body: `<article class="case"${p.light ? ` style="--l1:${p.light[0]};--l2:${p.light[1]}"` : ''}><header class="page-head">${crumbs([['בית', '/'], ['עבודות', '/#work'], [p.name, null]])}<h1>${esc(p.name)}</h1><p class="line">${p.line || p.kind}</p><p class="whose">${p.tag}</p><div class="end-act"><a class="btn" href="${p.url}" ${newTab}>לאתר החי ${out}</a><a class="call" href="${esc(ask)}" ${newTab}>רוצים משהו כזה?</a></div></header>
       ${shots}<div class="prose">${notes}<p>השירות המתאים: <a href="/services/${svc.slug}/">${esc(svc.name)}</a>. הפרויקט הבא: <a href="/work/${next.slug}/">${esc(next.name)}</a>.</p></div></article>` });
   }
 
@@ -58,7 +61,8 @@ ${homeFooter(studio)}</body></html>`;
     <div class="prose"><h2>העבודות הן נקודת ההיכרות</h2><p>בתיק העבודות יש אתרים של לקוחות לצד מוצרים שבניתי בעצמי: חנות עם עורך עיצוב, מערכת הרשמה, כלי PDF שעובד בדפדפן ומשחק תלת־ממד. את כולם אפשר לפתוח ולבדוק.</p>
     <h2>מגדירים את הצורך לפני המסכים</h2><p>מתחילים בהיכרות עם העסק, הלקוחות והתהליך שצריך לעבוד. אחר כך מסכימים על היקף, תוכן וחיבורים, כדי שכל החלטה בעיצוב ובפיתוח תשרת את המטרה.</p>
     <h2>בודקים גם את הפרטים הקטנים</h2><p>קריאות בעברית, שימוש בטלפון ודרך ברורה ליצירת קשר הם חלק מהמוצר. במערכת עם הרשמה או תשלום מגדירים גם מה קורה כשמשהו משתבש.</p>
-    <p><a href="/#work">לתיק העבודות</a> או בטלפון <a href="tel:${studio.tel}"><bdi>${studio.phone}</bdi></a></p></div>` });
+    <p>או בטלפון <a href="tel:${studio.tel}"><bdi>${studio.phone}</bdi></a></p><h2 id="works">כל העבודות</h2></div>
+    <ul class="rows works" role="list">${inOrder.map(p => `<li><h3><a href="/work/${p.slug}/">${esc(p.name)}</a></h3><p>${esc(p.brief || p.line || p.kind)} <span class="whose">${esc(p.tag)}</span></p></li>`).join('')}</ul>` });
   const legalPage = l => shell({ path: `/${l.path}/`, title: l.title, description: l.description, body: `<header class="page-head"><h1>${l.h1}</h1><p class="whose">עודכן: ${l.updated}</p></header><div class="prose">${l.sections.map(([h, ps]) => `<h2>${h}</h2>${ps.map(p => `<p>${p}</p>`).join('')}`).join('')}</div>` });
   const notFound = () => shell({ path: '/404.html', title: 'העמוד לא נמצא | LA webs', description: 'העמוד שחיפשתם לא נמצא. אפשר לחזור לעבודות של LA webs.', body: '<header class="page-head"><h1>החוט הזה נקרע.</h1><p class="big">העמוד שחיפשתם לא נמצא. העבודות עדיין כאן.</p><div class="end-act"><a class="btn" href="/#work">לעבודות</a></div></header>' });
   return { casePage, servicePage, hubPage, aboutPage, legalPage, notFound };

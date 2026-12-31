@@ -44,11 +44,14 @@ export async function build() {
 
   // Browser modules live under a folder named by their content, so a release never mixes old and new files.
   const home = from('src/home'), browser = (await filesIn(home)).filter(f => /\.(js|css)$/.test(f)).sort();
+  // What the first screen wears, and what everything below it wears: the second never holds up the first.
+  const hero = ['home.css', 'site-core.css'], later = ['show.css', 'offer.css', 'thread.css', 'phone.css', 'finale.css'].filter(f => browser.includes(f));
   const digest = createHash('sha256');
   for (const f of browser) digest.update(f).update(await readFile(resolve(home, f)));
   const hash = digest.digest('hex').slice(0, 12);
-  for (const f of browser.filter(f => !['home.css', 'show.css', 'offer.css', 'phone.css', 'site-core.css'].includes(f))) { await mkdir(dirname(to('h', hash, f)), { recursive: true }); await cp(resolve(home, f), to('h', hash, f)); }
-  await writeFile(to('h', hash, 'home.css'), (await Promise.all(['home.css', 'show.css', 'offer.css', 'phone.css', 'site-core.css'].map(f => readFile(resolve(home, f), 'utf8')))).join('\n'));
+  for (const f of browser.filter(f => ![...hero, ...later].includes(f))) { await mkdir(dirname(to('h', hash, f)), { recursive: true }); await cp(resolve(home, f), to('h', hash, f)); }
+  const join = async list => (await Promise.all(list.map(f => readFile(resolve(home, f), 'utf8')))).join('\n');
+  await writeFile(to('h', hash, 'home.css'), await join(hero)); await writeFile(to('h', hash, 'rest.css'), await join(later));
 
   const media = {};
   for (const f of await readdir(from('public/media')).catch(() => [])) if (f.endsWith('.mp4')) {
@@ -59,9 +62,12 @@ export async function build() {
     media[name] = size;
   }
 
+  // What the first screen needs, so the browser asks for all of it at once instead of finding it file by file.
+  const first = ['home.js', 'stage.js', 'hall.js', 'silk.js', 'looks.js', 'site-core.js', 'ads.js', 'owner.js', 'tell.js', ...browser.filter(f => f.startsWith('sites/'))];
+
   const write = async (path, html) => { const file = path.endsWith('.html') ? to(`.${path}`) : to(`.${path}`, 'index.html'); await mkdir(dirname(file), { recursive: true }); await writeFile(file, clean(html)); };
   const head = (title, description, options = {}) => describe({ title, description, origin, ...options });
-  await write('/', homePage({ studio, title: texts.home[0], description: texts.home[1], head: head(...texts.home, { pathname: '/', kind: 'home' }), hash, media }).replace('<!--FOOTER-->', homeFooter(studio)));
+  await write('/', homePage({ studio, title: texts.home[0], description: texts.home[1], head: head(...texts.home, { pathname: '/', kind: 'home' }), hash, media, first }).replace('<!--FOOTER-->', homeFooter(studio)));
 
   const inner = createInner({ studio, hash, media, head });
   for (const p of cases) await write(`/work/${p.slug}/`, inner.casePage(p));

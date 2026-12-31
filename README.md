@@ -2,7 +2,7 @@
 
 The studio site at https://lawebs.co.il. Hebrew, RTL, static, no framework and no external requests.
 
-The homepage sells by doing. A visitor types a business name, it is woven in blue thread into white cloth, the threads are pulled out, and a finished site for that business is standing behind them. The same site then turns into a phone, and an order sent from it arrives on the owner's screen. Then the page asks what else they want and shows it running for their business: an ad, sales coming in, a CRM, an automation, anything. After that comes the real work, filmed in use. The bot is only a wink at the end of the questions.
+The homepage sells by doing. A visitor types a business name and a whole wall of websites takes it, each in its own design. Scrolling swaps the site in the middle; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
 
 This folder (`Work\LAWEBS`) and `Work\Portfolio` are two checkouts of the same GitHub repository. Work here; pull before working in the other one.
 
@@ -27,28 +27,32 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | Homepage text and structure | `src/home/page.mjs` |
 | What is said about each project | `src/home/work.mjs` (every claim was checked; keep it that way) |
 | The instant sites, one file per field | `src/home/sites/`, shared shell in `site-core.js` and `site-core.css` |
+| Five more designs that fit every field | `src/home/looks.js` |
+| The wall of sites, and the silk behind it | `src/home/hall.js`, `src/home/silk.js` |
+| The trades the search knows, and their fields | `src/home/trades.js` |
+| The red thread and its automations | `thread.mjs` (markup), `thread.js` (the thread), `automations.js` (the words) |
+| The ending: the thread that writes | `src/home/finale.js`, `finale.css` |
 | "Want an ad? Want to sell?" scenes | `src/home/offer.mjs` (markup), `offer.js` (behaviour), `ads.js` (words, colours and sample sales per field), `wall.js` (the woven transition) |
 | The ad as a real video | `keep.js` (the button), `adfilm.js` (draws, encodes), `vendor/mp4.js`, music in `public/audio/` from `scripts/make-ad-track.py` |
 | Phone to screen | `phone.js`, `qr.js` in the browser, `server/rooms.mjs` on the server |
 | The shared cloth, `/cloth/` | `cloth.mjs`, `cloth.js`, `cloth.css`; names and approval in `server/` |
-| The hour of the sky, Shabbat | `sun.js`; try another moment with `?now=2026-12-25T16:20+02:00` |
+| Shabbat wish | `sun.js`; try another moment with `?now=2026-12-25T18:30+02:00` |
 | Sound | `sound.js` answers the moments announced through `tell.js` |
-| Client films, price and questions | `src/home/show.mjs`, `show.css` |
-| The woven cloth | `src/home/loom.js` |
-| The scroll choreography and the typed name | `src/home/stage.js` |
+| Films of the work | `src/home/show.mjs`, `show.css` |
+| The woven cloth, for `/cloth/` | `src/home/loom.js` |
+| The scroll choreography, the typed name, the design switcher | `src/home/stage.js` |
 | The owner's screen | `src/home/owner.js` |
-| Thread, sea and sky | `src/home/sky.js` |
 | Inner pages (projects, services, about, legal, 404) | `src/home/inner.mjs`, `inner.css` |
-| Films of the real products | `public/media/<slug>-wide.mp4`, `<slug>-tall.mp4` with a `.webp` poster each |
+| Films of the real products, recorded with `scripts/record-sites.mjs` | `public/media/<slug>-wide.mp4`, `<slug>-tall.mp4` with a `.webp` poster each |
 | Paid landing pages `/lp/` and `/lp/short/` | `scripts/landing.mjs`, `src/styles.css`, `src/app.js`. The old design, on purpose: campaigns point at them |
 | Titles, structured data, sitemap | `scripts/seo.mjs`, service copy in `src/seo-content.mjs` |
 
 ## Common changes
 
-- **A link for a prospect:** `https://lawebs.co.il/#b=<business name>&f=<field>` opens with their name already woven. Fields: `food beauty build shop law clinic service events`. The name is after the `#`, so it never reaches the server.
+- **A link for a prospect:** `https://lawebs.co.il/#b=<business name>&f=<field>` opens with their name already woven. Fields: `food beauty build shop auto fit stay estate law clinic service events`. Add `&d=2-1` for design 2 in colouring 1. The name is after the `#`, so it never reaches the server.
 - **A new project:** add it to `clients` or `products` in `work.mjs`, and put its films in `public/media/`. The build finds them by name.
-- **A new field:** copy `sites/food.js`, add it to `sites/index.js` and to `ads.js`.
-- **The starting price:** `priceFrom` in `src/projects.mjs`.
+- **A new field:** copy `sites/food.js`, add it to `sites/index.js`, `ads.js`, the short names in `page.mjs`, the guess order in `stage.js` and `FIELDS` in `server/rooms.mjs`. Its photos: `<id>-hero.png` and a 2x2 `<id>-items.png`, then `python scripts/gen-photos.py <folder>`.
+- **The starting price** (paid landing pages only): `priceFrom` in `src/projects.mjs`.
 - **The share image:** `node scripts/render-share.mjs` with the dev server running.
 
 ## Deploy
