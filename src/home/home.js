@@ -112,7 +112,8 @@ tabs.forEach((tab, n) => {
 });
 $$('.film-toggle', reel).forEach(b => b.addEventListener('click', hold));
 // On a phone the films are full-screen stories: a tap on the left goes on, a tap on the right goes back.
-$('.reel-panels').addEventListener('click', event => {
+// The whole section listens: while a project is still arriving, the tap would fall beside it.
+$('.proof-reel').addEventListener('click', event => {
   if (innerWidth >= 900 || event.target.closest('a, button')) return;
   const now = tabs.findIndex(t => t.tabIndex === 0), step = event.clientX > innerWidth * .66 ? -1 : 1;
   rest(); pick(tabs[(now + step + tabs.length) % tabs.length]); run();

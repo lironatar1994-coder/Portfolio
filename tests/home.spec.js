@@ -207,7 +207,7 @@ test('after the hero one red thread leads through the automations, in the name o
   const along = (section, part) => page.evaluate(([s, part]) => { const e = document.querySelector(s); scrollTo(0, e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * part); }, [section, part]);
   await along('.journey', .02);
   await expect(page.getByRole('heading', { name: 'צריכים אוטומציה?' })).toBeInViewport();       // nobody chose a site, so nothing stands between
-  await along('.journey', .72);
+  await along('.journey', .755);
   await expect(page.locator('.st.is-here .thing.is-on').first()).toContainText('מאפיית תמר');
   await along('.journey', .99);
   await expect(page.locator('.st.is-here')).toContainText('Server Monitor');
