@@ -6,8 +6,8 @@ Replaces the white cloth and blue thread of December 2026 (in the git history). 
 
 A dark stage and one scarlet thread: **חוט השני**, shani, the Hebrew idiom for the line that runs through everything. The page follows it from top to bottom:
 
-1. **The hall.** A curved wall of live websites, all in the visitor's name as they type. Scarlet silk moves behind it. Scrolling swaps the site in the middle and stays on the hero; only a press goes into a site.
-2. **The journey.** The scroll pulls one thread through a dark world. It draws a moon, a calendar, a shekel, a star, a sun, a screen and a heartbeat, and at each of them an automation happens. The last two are real systems of the studio, Desk and Server Monitor, with made-up data.
+1. **The website is the form.** One large, quiet website fills the screen, and its headline is not written yet. A scarlet thread is the line to write on, and its end stands up as the caret. First only "מה שם העסק?". The name is tried on by a few websites and becomes this one's sign. Then only "מה התחום?", written by the visitor, while the site turns into that field. Then it is theirs: whole designs pass one over another, scrolling shows the next, and only a press goes in.
+2. **The journey.** The scroll pulls one thread through a dark world. Each rest is one capability, said very large, with one thing happening at scale: your own bot, messages, emails, reminders, payments, a report every morning, and two real systems of the studio, Desk and Server Monitor, with made-up data. No little stories about moving a diary entry.
 3. **More to want:** an ad, sales, a CRM, anything.
 4. **Real work:** the newest sites first, their whole hero, in motion.
 5. **The finale.** Everything joins into one thread that writes "בואו נדבר" and ties itself round the button.
@@ -18,10 +18,13 @@ An Israeli business owner about to spend thousands of shekels, **usually on a ph
 
 - **The phone comes first.** Every scene has its own composition there, not a shrunk desktop.
 - **Show, do not explain.** One short question and the thing itself, moving. If a section needs a paragraph, it is the wrong section.
-- The hero asks two questions, "מה שם העסק?" and "מה התחום?". The second is a smart search (`trades.js`), a list and tags on the thread in one; when the name already says it, it answers itself.
-- On the hero there is one thing to do: answer them. No WhatsApp button and no sound button until it has passed.
+- **Never crowded.** The owner's word about the first version of the hero was "crowded, crowded, crowded". One thing at a time: one question, one picture, one way on. About five elements on the phone's first screen. Remove before adding.
+- The field is written, not picked from tags. The search (`trades.js`) suggests while typing. When the name already says it, the answer is written and selected, so Enter keeps it and the first key replaces it.
+- On a phone the keyboard covers the lower half: question, text and suggestions stay in the top 380 pixels.
+- The first picture is the garage with the red car: black and red, and no blue.
+- On the hero there is one thing to do: answer the question. No WhatsApp button and no sound button until it has passed.
 - No price on the homepage and no list of questions (removed at the owner's request). The paid landing pages keep theirs.
-- Automations, not chatbots.
+- Automations are the offer, and a bot is one of them, never the whole story.
 - No slogans, testimonials, numbers of customers or results. None has been measured.
 - Say whose each project is: client, the studio's own, or a demo.
 

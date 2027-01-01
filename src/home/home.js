@@ -66,7 +66,8 @@ function header() {
   const away = !bar.contains(document.activeElement) && (inAct ? !still && $('.theatre').classList.contains('is-deep') : y > lastY + 2 ? true : y < lastY - 2 ? false : bar.classList.contains('is-away'));
   bar.classList.toggle('is-away', away || inSky); bar.classList.toggle('is-solid', !inAct); bar.classList.toggle('at-hero', inAct); lastY = y;
 }
-addEventListener('scroll', header, { passive: true }); header(); styled(header);
+let after = 0;
+addEventListener('scroll', () => { header(); clearTimeout(after); after = setTimeout(header, 350); }, { passive: true }); header(); styled(header);     // once more when it has come to rest: a jump is one single event
 bar.addEventListener('focusin', header);
 
 quiet(() => import('./films.js').then(({ startFilms }) => startFilms({ still })));

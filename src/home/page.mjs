@@ -3,6 +3,7 @@ import { reelSection } from './show.mjs';
 import { offerSection } from './offer.mjs';
 import { threadSection } from './thread.mjs';
 import fields from './sites/index.js';
+import { plateHtml, WORDS } from './plates.js';
 
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const i = {
@@ -15,11 +16,11 @@ const i = {
   plus: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   prev: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
   next: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+  fore: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.500m6.500-6.500L4.500 12l6.500 6.500"/></svg>',
   drop: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
   link: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/></svg>',
 };
 const list = Object.values(fields);
-const short = { food: 'אוכל', beauty: 'יופי', build: 'שיפוצים', shop: 'חנות', auto: 'רכב', fit: 'כושר', stay: 'צימר', estate: 'נדל״ן', law: 'משרד', clinic: 'קליניקה', service: 'שירות', events: 'אירועים' };
 const newTab = 'target="_blank" rel="noopener noreferrer"';
 
 export function homePage({ studio, title, description, head, hash, media, first = [] }) {
@@ -32,10 +33,10 @@ export function homePage({ studio, title, description, head, hash, media, first 
   };
 
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}">${head}
-<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/miriam-libre-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/images/gen/auto-hero-800.webp" as="image" media="(max-width:899px)" fetchpriority="high"><link rel="preload" href="/images/gen/auto-hero.webp" as="image" media="(min-width:900px)" fetchpriority="high"><link rel="preload" href="/fonts/assistant-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <script>{const d=document,r=d.documentElement;r.classList.add('bare');window.dress=l=>{l.onload=null;const go=()=>{l.media='all';r.classList.remove('bare');const at=/^#[\\w-]+$/.test(location.hash)&&d.querySelector(location.hash);at&&at.scrollIntoView();dispatchEvent(new Event('dressed'))};const soon=()=>location.hash.length>1&&!location.hash.includes('=')?go():(window.requestIdleCallback||setTimeout)(go,{timeout:1500});d.readyState==='complete'?soon():addEventListener('load',()=>setTimeout(soon,350))}}</script><link rel="stylesheet" href="/h/${hash}/home.css"><link rel="stylesheet" href="/h/${hash}/rest.css" media="print" onload="dress(this)">
 <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still')</script>
-${first.map(f => `<link rel="modulepreload" fetchpriority="low" href="/h/${hash}/${f}">`).join('')}<script type="module" src="/h/${hash}/home.js"></script><noscript><link rel="stylesheet" href="/h/${hash}/rest.css"><link rel="stylesheet" href="/h/${hash}/plain.css"></noscript></head>
+${[...first, 'blank.js', 'plates.js'].map(f => `<link rel="modulepreload" fetchpriority="low" href="/h/${hash}/${f}">`).join('')}<script type="module" src="/h/${hash}/home.js"></script><noscript><link rel="stylesheet" href="/h/${hash}/rest.css"><link rel="stylesheet" href="/h/${hash}/plain.css"></noscript></head>
 <body class="lw">
 <a class="skip" href="#offer">דלגו לתוכן</a>
 <header class="top at-hero" id="top-bar">
@@ -47,23 +48,26 @@ ${first.map(f => `<link rel="modulepreload" fetchpriority="low" href="/h/${hash}
 <button type="button" class="sound-float" aria-label="לכבות צליל" hidden>${i.sound}</button>
 <main id="main">
 
-<section class="act" aria-labelledby="hero-title"><div class="theatre is-hall">
+<section class="act" aria-labelledby="hero-title"><div class="theatre is-hall" data-ask="1">
   <canvas class="silk silk-back" aria-hidden="true"></canvas>
-  <div class="frame"><div class="site" aria-label="סקיצת האתר"></div></div>
+  <i class="glow" aria-hidden="true"></i>
+  <div class="frame"><div class="site" aria-label="סקיצת האתר" inert></div>
+    <div class="blank">${plateHtml('auto', { first: true })}
+      <form class="label" autocomplete="off" onsubmit="return false">
+        <div class="asked ask-name"><label for="biz">${WORDS.name}</label><input id="biz" type="text" name="biz" maxlength="28" placeholder=" " enterkeyhint="next" spellcheck="false"></div>
+        <button type="button" class="rename"><span class="sr">שם העסק: <b data-sign></b>. </span><span>לשנות</span></button>
+        <div class="asked ask-field"><label for="trade">${WORDS.field}</label><input id="trade" type="text" role="combobox" aria-expanded="false" aria-controls="trade-list" aria-autocomplete="list" enterkeyhint="go" spellcheck="false"><ul id="trade-list" role="listbox" aria-label="תחומים" hidden></ul></div>
+        <i class="pen" aria-hidden="true"></i>
+        <button class="next" type="submit" aria-label="להמשיך">${i.fore}</button>
+      </form></div>
+    <i class="edge" aria-hidden="true"></i></div><script>{const f=document.currentScript.previousElementSibling,d=document.documentElement,W=d.clientWidth,S=innerHeight,h=S-64,s=W<900,k=s?(W-24)/W:Math.min((S-128)/h,.86),y=s?56:92+Math.max(0,(S-128-h*k)/2);if(!d.classList.contains('still'))f.style.cssText='width:'+W+'px;height:'+h+'px;transform:translate('+(W-W*k)/2+'px,'+y+'px) scale('+k+');--r:'+(s?24:18)/k+'px'}</script>
   <div class="hall" aria-hidden="true"></div>
   <canvas class="silk silk-front" aria-hidden="true"></canvas>
   <div class="opening">
-    <div class="open-copy">
-      <h1 id="hero-title">האתר שלכם כבר כאן.</h1>
-      <p>בניית אתרים ומערכות לעסקים</p>
-    </div>
-    <div class="hall-space"><button type="button" class="dive" aria-label="להיכנס לאתר שבאמצע"></button><p class="steps" aria-hidden="true">${'<i></i>'.repeat(6)}<span>גוללים, האתר מתחלף</span></p></div>
-    <form class="label" autocomplete="off">
-      <div class="label-row"><label class="ask-name" for="biz">מה שם העסק?</label><input id="biz" type="text" name="biz" maxlength="28" placeholder="למשל ${esc(list[0].demo)}" enterkeyhint="next" spellcheck="false">
-        <label class="ask-field" for="trade">מה התחום?</label><div class="trade"><input id="trade" type="text" role="combobox" aria-expanded="false" aria-controls="trade-list" aria-autocomplete="list" placeholder="כתבו או בחרו" enterkeyhint="go" spellcheck="false"><button type="button" class="trade-open" tabindex="-1" aria-label="כל התחומים">${i.drop}</button><ul id="trade-list" role="listbox" aria-label="תחומים" hidden></ul></div>
-        <button class="btn" type="submit" aria-label="להיכנס לאתר שלי"><span class="at-desk">להיכנס </span>לאתר שלי</button><i class="label-thread" aria-hidden="true"></i></div>
-      <fieldset class="chips"><legend class="sr">תחום העסק</legend>${list.map((f, n) => `<label class="chip"><input type="radio" name="field" value="${f.id}"${n ? '' : ' checked'}><span>${short[f.id] || f.label}</span></label>`).join('')}</fieldset>
-    </form>
+    <h1 id="hero-title">בניית אתרים ומערכות לעסקים</h1>
+    <button type="button" class="anew">שם אחר</button>
+    <button type="button" class="dive" aria-label="להיכנס לאתר"></button>
+    <p class="steps"><span>גוללים לעיצוב הבא</span><b aria-hidden="true">${'<i></i>'.repeat(6)}</b></p>
   </div>
   <div class="tools"><p>סקיצה עבור <b data-biz>${esc(list[0].demo)}</b></p>
     <label class="sr" for="tools-field">תחום</label><select id="tools-field">${list.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}</select>

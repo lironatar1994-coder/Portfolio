@@ -25,12 +25,13 @@ function close(a, b) {
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++slips > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } }
   return slips + (a.length - i) + (b.length - j) <= 1;
 }
-/** findTrades('וטרינ') -> [{ name, field }], best first. sites: the instant sites, whose own word lists catch the rest. */
+/** findTrades('וטרינ') -> [{ name, field }], best first. sites: the instant sites, whose own word lists
+ * catch the rest; without them only real trades are returned. */
 export function findTrades(text, sites, limit = 6) {
   const q = plain(text), bare = q.replace(/^ה(?=.{3})/, '');
   if (q.length < 2) return [];
   const score = ({ key }) => key === q || key === bare ? 0 : key.startsWith(bare) ? 1 : key.split(' ').some(w => w.startsWith(bare)) ? 2 : key.includes(bare) ? 3 : bare.length > 3 && key.split(' ').some(w => close(w, bare) || (w.length > bare.length && close(w.slice(0, bare.length), bare))) ? 4 : bare.split(' ').some(w => w.length > 3 && key.split(' ').some(k => k.startsWith(w.slice(0, -1)))) ? 5 : 9;
   const found = all.map(t => ({ ...t, at: score(t) })).filter(t => t.at < 9).sort((a, b) => a.at - b.at || a.key.length - b.key.length);
-  if (!found.length) for (const f of Object.values(sites)) if (f.match?.test(text)) found.push({ field: f.id, name: text.trim() });
+  if (!found.length && sites) for (const f of Object.values(sites)) if (f.match?.test(text)) found.push({ field: f.id, name: text.trim() });
   return found.slice(0, limit).map(({ name, field }) => ({ name, field }));
 }

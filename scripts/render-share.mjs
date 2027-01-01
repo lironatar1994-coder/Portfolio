@@ -23,10 +23,9 @@ if (only !== 'share') {
 if (only !== 'icons') {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } }), out = resolve(home, `.${shareImage}`);
   await page.goto(process.env.BASE || 'http://127.0.0.1:4173/');
-  await page.addStyleTag({ content: `.top,.sound-float,.opening form,.opening .steps,.open-copy p{display:none!important}.opening{padding:36px 40px 30px!important}.open-copy h1{font-size:104px!important}.open-copy::after{content:'LA webs';display:block;margin-top:10px;direction:ltr;font:700 34px/1 'Miriam Libre';letter-spacing:-.05em}.hall-space{width:132%!important;margin:22px 0 0!important}` });
-  // The page measures its middle card when the window changes.
-  await page.setViewportSize({ width: 1240, height: 630 }); await page.waitForTimeout(400); await page.setViewportSize({ width: 1200, height: 630 });
-  await page.waitForTimeout(6000);
+  // The hero as a visitor meets it: the red car, the question, and the thread that waits. Without the menu, and standing still.
+  await page.addStyleTag({ content: `.top nav{display:none!important}.pen::after{animation:none!important}.top .mark{font-size:34px!important}.opening h1{right:calc(var(--gut) + 200px)!important;font-size:22px!important}.pl-q{top:96px!important}.pl-name{top:164px!important}.pen{top:390px!important}.plate img{transform:translateX(-46px)}` });
+  await page.waitForTimeout(1800);
   await page.screenshot({ path: out, type: 'jpeg', quality: 86 }); await told(out);
 }
 await browser.close();

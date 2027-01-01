@@ -2,7 +2,7 @@
 
 The studio site at https://lawebs.co.il. Hebrew, RTL, static, no framework and no external requests.
 
-The homepage sells by doing. A visitor types a business name and a whole wall of websites takes it, each in its own design. Scrolling swaps the site in the middle; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
+The homepage sells by doing. The hero is a website whose headline is not written yet. A visitor writes the business name into it, then the field, and it becomes their site while they write. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
 
 This folder (`Work\LAWEBS`) and `Work\Portfolio` are two checkouts of the same GitHub repository. Work here; pull before working in the other one.
 
@@ -28,7 +28,8 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | What is said about each project | `src/home/work.mjs` (every claim was checked; keep it that way) |
 | The instant sites, one file per field | `src/home/sites/`, shared shell in `site-core.js` and `site-core.css` |
 | Five more designs that fit every field | `src/home/looks.js` |
-| The wall of sites, and the silk behind it | `src/home/hall.js`, `src/home/silk.js` |
+| The two questions written on a site, and its animations | `src/home/blank.js`; the covers, their type and colours in `plates.js` |
+| The wall of sites and the silk, on large screens after the answers | `src/home/hall.js`, `src/home/silk.js` |
 | The trades the search knows, and their fields | `src/home/trades.js` |
 | The red thread and its automations | `thread.mjs` (markup), `thread.js` (the thread), `automations.js` (the words) |
 | The ending: the thread that writes | `src/home/finale.js`, `finale.css` |
@@ -40,7 +41,7 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | Sound | `sound.js` answers the moments announced through `tell.js` |
 | Films of the work | `src/home/show.mjs`, `show.css` |
 | The woven cloth, for `/cloth/` | `src/home/loom.js` |
-| The scroll choreography, the typed name, the design switcher | `src/home/stage.js` |
+| The steps, the scroll choreography, the design switcher | `src/home/stage.js` |
 | The owner's screen | `src/home/owner.js` |
 | Inner pages (projects, services, about, legal, 404) | `src/home/inner.mjs`, `inner.css` |
 | Films of the real products, recorded with `scripts/record-sites.mjs` | `public/media/<slug>-wide.mp4`, `<slug>-tall.mp4` with a `.webp` poster each |
@@ -51,7 +52,7 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 
 - **A link for a prospect:** `https://lawebs.co.il/#b=<business name>&f=<field>` opens with their name already woven. Fields: `food beauty build shop auto fit stay estate law clinic service events`. Add `&d=2-1` for design 2 in colouring 1. The name is after the `#`, so it never reaches the server.
 - **A new project:** add it to `clients` or `products` in `work.mjs`, and put its films in `public/media/`. The build finds them by name.
-- **A new field:** copy `sites/food.js`, add it to `sites/index.js`, `ads.js`, the short names in `page.mjs`, the guess order in `stage.js` and `FIELDS` in `server/rooms.mjs`. Its photos: `<id>-hero.png` and a 2x2 `<id>-items.png`, then `python scripts/gen-photos.py <folder>`.
+- **A new field:** copy `sites/food.js`, add it to `sites/index.js`, `ads.js`, `plates.js`, `trades.js`, the guess order in `stage.js` and `FIELDS` in `server/rooms.mjs`. Its photos: `<id>-hero.png` and a 2x2 `<id>-items.png`, then `python scripts/gen-photos.py <folder>`.
 - **The starting price** (paid landing pages only): `priceFrom` in `src/projects.mjs`.
 - **The share image:** `node scripts/render-share.mjs` with the dev server running.
 

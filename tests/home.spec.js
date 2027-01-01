@@ -13,6 +13,18 @@ const watch = page => {
 };
 const HERO = 2.16, to = (page, screens) => page.evaluate(v => scrollTo(0, innerHeight * v), HERO + screens);
 const toDemo = page => to(page, 2.2);
+const mine = page => page.locator('.frame > .site:not(.site-old):not(.site-pass)');
+const asked = (page, n) => expect(page.locator('.theatre')).toHaveAttribute('data-ask', `${n}`);
+/** The two questions, as a visitor answers them: the name, Enter, the field (already written when the name says it), Enter. */
+async function answer(page, name, trade) {
+  await page.locator('#biz').fill(name); await page.keyboard.press('Enter'); await asked(page, 2);
+  if (trade) { await page.locator('#trade').fill(trade); await expect(page.getByRole('option').first()).toBeVisible(); }
+  else await expect(page.locator('#trade')).not.toHaveValue('');
+  await page.keyboard.press('Enter'); await asked(page, 3);
+  await expect(mine(page).locator('h2').first()).toContainText(name); await page.waitForTimeout(2600);      // their site arrives
+}
+/** Into the site, by pressing it. */
+async function goIn(page) { await page.locator('.dive').click(); await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 }); }
 
 // The sections under the hero arrive a moment after it (class "bare" on <html> until then).
 const whole = page => page.waitForFunction(() => !document.documentElement.classList.contains('bare'));
@@ -21,11 +33,9 @@ const open = async (page, path) => { await page.goto(path); await whole(page); }
 test('a typed name becomes a working site, and its order reaches the owner and comes back', async ({ page }) => {
   const problems = watch(page);
   await open(page, '/');
-  await page.locator('#biz').fill('ברק שיפוצים');
-  await expect(page.locator('input[name=field][value=build]')).toBeChecked();
-  await page.getByRole('button', { name: 'להיכנס לאתר שלי' }).click();
-  await expect(page.locator('.frame > .site h2').first()).toHaveText('ברק שיפוצים');
-  await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 });
+  await answer(page, 'ברק שיפוצים');
+  await expect(page.locator('#tools-field')).toHaveValue('build');
+  await goIn(page);
   await toDemo(page);
   await expect(page.locator('.theatre')).toHaveClass(/is-demo/);
 
@@ -58,15 +68,13 @@ test('the page stays at the top while loading and while a name is typed', async 
   await page.locator('#biz').fill('עו״ד כהן');
   await page.waitForTimeout(700);
   expect(await page.evaluate(() => scrollY)).toBeLessThan(60);
-  await expect(page.locator('input[name=field][value=law]')).toBeChecked();
+  await expect(page.locator('#tools-field')).toHaveValue('law');
 });
 
-test('an order sent early still reaches the owner, and a name typed without the button is kept', async ({ page }) => {
+test('an order sent early still reaches the owner, and the name can be changed afterwards', async ({ page }) => {
   test.setTimeout(60_000);                                                                        // the whole road, twice
   await open(page, '/');
-  await page.locator('#biz').fill('בית קפה תמר');
-  await page.getByRole('button', { name: 'להיכנס לאתר שלי' }).click();
-  await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 });
+  await answer(page, 'בית קפה תמר'); await goIn(page);
   await page.waitForTimeout(900);
   await page.locator('.frame > .site [data-open]:visible').first().click();
   const sheet = page.locator('.frame > .site .flow');
@@ -77,9 +85,8 @@ test('an order sent early still reaches the owner, and a name typed without the 
   await expect(page.locator('.bd-chat .is-in')).toHaveCount(1);
 
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(900);
-  await page.locator('#biz').fill('נגריית דוד');
-  await page.locator('#biz').blur();
-  await to(page, 1.05);
+  await page.getByRole('button', { name: 'שם אחר' }).first().click(); await asked(page, 1);
+  await answer(page, 'נגריית דוד');
   await expect(page.locator('.frame > .site h2').first()).toContainText('נגריית דוד');
   expect(decodeURIComponent(await page.locator('.verse-end [data-wa]').getAttribute('href'))).toContain('נגריית דוד');
 });
@@ -88,8 +95,8 @@ test('on a phone the client films are stories, and the first screen says what to
   test.skip(info.project.name !== 'mobile', 'phones only');
   await page.setViewportSize({ width: 360, height: 620 });
   await open(page, '/');
-  await expect(page.getByText('מה שם העסק?')).toBeInViewport();
-  await expect(page.locator('.chips')).toBeInViewport();
+  await expect(page.locator('.plate .pl-q1').last()).toBeInViewport();
+  await expect(page.locator('#biz')).toBeInViewport();
   await page.evaluate(() => { const e = document.querySelector('.proof-reel'); scrollTo(0, e.getBoundingClientRect().top + scrollY); });
   await expect(page.locator('#panel-gifts .who')).toBeVisible();
   await page.touchscreen.tap(80, 300);
@@ -156,48 +163,74 @@ test('every field builds a site that stays inside its frame at every width', asy
   }
 });
 
-test('scrolling the hero swaps the site in the middle and stays there; only a press goes in', async ({ page }) => {
+test('scrolling the hero shows another site each time and stays there, also for somebody who never writes', async ({ page }) => {
   await open(page, '/');
-  const name = page.locator('.frame > .site:not(.site-old) h2').first(), seen = new Set([await name.textContent()]);
+  const cover = () => page.locator('.plate').last().getAttribute('data-field'), seen = new Set([await cover()]);
   for (const step of [.5, .9, 1.25]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(500);
-    seen.add(await name.textContent());
+    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(1500);
+    seen.add(await cover());
     await expect(page.locator('#hero-title')).toBeInViewport();
-    await expect(page.locator('.theatre')).toHaveClass(/is-hall/);
+    await asked(page, 1);
   }
   expect(seen.size).toBeGreaterThan(2);
-  await expect(page.locator('#top-bar .btn')).toBeHidden();                       // nothing competes with the name on the hero
-  await page.locator('.dive').click();
-  await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 });
-  await expect(page.locator('#top-bar')).toHaveClass(/is-away/);                  // the whole screen is their site
+  await expect(page.locator('#top-bar .btn')).toBeHidden();                       // nothing competes with the question
 });
 
-test('a name that says nothing leads to the second question, and any trade finds its field', async ({ page }) => {
+test('the name, then the field in their own words, and then the scroll shows only designs of theirs', async ({ page }) => {
   await open(page, '/');
-  await page.locator('#biz').fill('גלעד ובניו');
-  await page.getByRole('button', { name: 'להיכנס לאתר שלי' }).click();
-  await expect(page.locator('#trade')).toBeFocused();
-  await expect(page.getByRole('option').first()).toBeVisible();                                    // nothing typed yet: the whole list
+  await page.locator('#biz').fill('גלעד ובניו'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await expect(page.locator('#trade')).toBeFocused(); await expect(page.locator('#trade')).toHaveValue('');       // the name says nothing about it
   await page.locator('#trade').fill('וטרנר');                                                     // a letter is missing
   await expect(page.getByRole('option').first()).toContainText('וטרינר');
   await page.locator('#trade').fill('קסדות לחלל');
   await expect(page.getByText('מה הכי קרוב?')).toBeVisible();
-  await page.locator('#trade').fill('חשמלאי'); await page.keyboard.press('Enter');
-  await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 });
-  await expect(page.locator('.frame > .site.s-service:not(.site-old) h2').first()).toContainText('גלעד ובניו');
+  await page.locator('#trade').fill('חשמלאי'); await page.keyboard.press('Enter'); await asked(page, 3);
+  await page.waitForTimeout(2600);
+  const looks = new Set();
+  for (const step of [0, .5, .9]) {
+    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(1200);
+    await expect(mine(page).locator('h2').first()).toContainText('גלעד ובניו');
+    looks.add(await mine(page).getAttribute('class'));
+  }
+  expect(looks.size).toBe(3);
+  await expect(page.locator('#tools-field')).toHaveValue('service');
   expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('חשמלאי');
 });
 
-test('once the name says what the business is, the scroll shows only its own designs', async ({ page }) => {
+test('when the name already says the field it is written for them, and the first key writes over it', async ({ page }) => {
   await open(page, '/');
-  await page.locator('#biz').fill('מספרת דנה');
-  await expect(page.locator('input[name=field][value=beauty]')).toBeChecked();
-  await page.locator('#biz').blur();
-  for (const step of [.5, .9, 1.25]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(500);
-    await expect(page.locator('.frame > .site:not(.site-old) h2').first()).toContainText('מספרת דנה');
-    await expect(page.locator('input[name=field][value=beauty]')).toBeChecked();
-  }
+  await page.locator('#biz').fill('ברק ושות׳'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await expect(page.locator('#trade')).toHaveValue('משרד מקצועי');
+  await page.waitForTimeout(1800);                                                                // the name is still on its way up
+  await page.keyboard.type('פיצה');
+  await expect(page.locator('#trade')).toHaveValue('פיצה');
+  await page.keyboard.press('Enter'); await asked(page, 3);
+  await expect(page.locator('#tools-field')).toHaveValue('food');
+});
+
+test('Enter keeps the field that was written for them, and a new name is a new business', async ({ page }) => {
+  await open(page, '/');
+  await answer(page, 'עו״ד כהן');
+  await expect(page.locator('#tools-field')).toHaveValue('law');                                  // "משרד" once led to an estate agency
+  await page.getByRole('button', { name: 'שם אחר' }).first().click(); await asked(page, 1);
+  await answer(page, 'מאפיית תמר');
+  await expect(page.locator('#tools-field')).toHaveValue('food');
+  expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('מאפיית תמר');
+});
+
+test('a slow connection: the question stands in its place from the start, and a name typed early is kept', async ({ page }) => {
+  let go; const wait = new Promise(done => { go = done; });
+  await page.route('**/home.js', async route => { await wait; await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.plate .pl-q1').first()).toBeVisible();
+  const before = await page.locator('.frame').boundingBox(), bar = await page.locator('#top-bar .mark').boundingBox();
+  expect(before.y).toBeGreaterThanOrEqual(bar.y + bar.height - 12);
+  await page.locator('#biz').fill('ברק שיפוצים'); await page.keyboard.press('Enter');
+  expect(page.url()).not.toContain('biz=');
+  go(); await page.waitForTimeout(1500);
+  const after = await page.locator('.frame').boundingBox();
+  for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(after[side] - before[side])).toBeLessThan(3);
+  await expect(page.locator('.plate .pl-name').last()).toContainText('ברק שיפוצים');
 });
 
 test('after the hero one red thread leads through the automations, in the name of the business, and ends at the button', async ({ page }) => {
