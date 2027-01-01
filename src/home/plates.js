@@ -14,10 +14,12 @@ export const PLATES = {
   clinic: { top: '#cab69b', ink: '#1d4038', font: ["'Varela Round'", 400], at: '36% 50%', say: 'קליניקה' },
   service: { top: '#e9d8bf', ink: '#0b1433', font: ["'Rubik'", 700], at: '20% 50%', say: 'חשמלאי' },
 };
-export const WORDS = { name: 'מה שם העסק?', field: 'מה התחום?', ghost: 'כתבו כאן' };
+export const WORDS = { name: 'מה שם העסק?', field: 'מה התחום?', ghost: 'כתבו כאן', making: 'בונים את האתר של' };
 
 /** One cover. Its words are pictures of the real fields, which lie on top of it and are what a screen reader meets. */
+/** The picture of a cover: a field's wide photograph, or on a phone the portrait a trade was given. */
+export const plateArt = (id, big) => `/images/gen/${id}-${!big && PLATES[id].art ? 'art' : 'hero'}${big ? '' : '-800'}.webp`;
 export const plateHtml = (id, { first = false, big = false } = {}) => {
   const p = PLATES[id];
-  return `<div class="plate" data-field="${id}" style="--top:${p.top};--ink:${p.ink};--pf:${p.font[0]};--pw:${p.font[1]}" aria-hidden="true">${first ? `<picture><source media="(min-width:900px)" srcset="/images/gen/${id}-hero.webp">` : ''}<img src="/images/gen/${id}-hero${big ? '' : '-800'}.webp" width="1600" height="1067" style="object-position:${p.at}" alt=""${first ? ' fetchpriority="high"' : ''}>${first ? '</picture>' : ''}<p class="pl-q pl-q1">${WORDS.name}</p><p class="pl-q pl-q2">${WORDS.field}</p><b class="pl-w pl-name is-ghost"><i></i><span>${WORDS.ghost}</span></b><b class="pl-w pl-field is-ghost"><i></i><span>למשל ${p.say}</span></b></div>`;
+  return `<div class="plate${p.art ? ` is-art is-${p.art}` : ''}" data-field="${id}" style="--top:${p.top};--ink:${p.ink};--pf:${p.font[0]};--pw:${p.font[1]}" aria-hidden="true">${first ? `<picture><source media="(min-width:900px)" srcset="/images/gen/${id}-hero.webp">` : ''}<img src="${plateArt(id, big)}" width="1600" height="1067" style="object-position:${p.at}" alt=""${first ? ' fetchpriority="high"' : ''}>${first ? '</picture>' : ''}<p class="pl-q pl-q1">${WORDS.name}</p><p class="pl-q pl-q2">${WORDS.field}</p><b class="pl-w pl-name is-ghost"><i></i><span>${WORDS.ghost}</span></b><b class="pl-w pl-field is-ghost"><i></i><span>למשל ${p.say}</span></b></div>`;
 };

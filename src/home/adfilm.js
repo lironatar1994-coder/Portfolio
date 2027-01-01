@@ -19,6 +19,7 @@ const LENS = {
   beauty: { wide: [.31, .5], close: [.3, .74, .2] },
   shop: { wide: [.2, .5], close: [.18, .38, .23] },
   events: { wide: [.4, .5], close: [.36, .74, .2] },
+  trade: { wide: [.3, .55], close: [.3, .6, .34] },                    // every trade's wide picture has its subject on the left
   law: { wide: [.25, .5], close: [.115, .62, .2], cells: [[.41, .72, .17], [.27, .55, .17], [.36, .27, .18], [.62, .8, .16]] },
   clinic: { wide: [.38, .5], close: [.4, .42, .23], cells: [[.46, .72, .15], [.29, .5, .16], [.12, .3, .18], [.62, .84, .15]] },
   service: { wide: [.27, .5], close: [.275, .3, .21], cells: [[.13, .82, .15], [.275, .2, .14], [.05, .5, .16], [.36, .66, .16]] },
@@ -147,7 +148,7 @@ async function fonts(name) {
 
 /** Loads all that a film needs and returns paint(ctx, seconds), which draws one moment of it. */
 async function direct(name, field) {
-  const a = ads[field], look = LENS[field];
+  const a = ads[field], look = LENS[field] || LENS.trade;
   const [hero, ...items] = (await Promise.all([photo(`/images/gen/${field}-hero.webp`), ...a.pics.map(photo), fonts(name)])).slice(0, 1 + a.pics.length);
   const cells = items.length ? items.map(img => [img, [.5, .5, .56]]) : look.cells.map(crop => [hero, crop]);
   const lines = a.lines.map(line => fit(line, { width: W - SIDE * 2, height: 800, cap: 318, leading: .9, most: 3 }));

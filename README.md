@@ -31,6 +31,7 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | The two questions written on a site, and its animations | `src/home/blank.js`; the covers, their type and colours in `plates.js` |
 | The wall of sites and the silk, on large screens after the answers | `src/home/hall.js`, `src/home/silk.js` |
 | The trades the search knows, and their fields | `src/home/trades.js` |
+| Trades with a site of their own: words, prices, colours, the page itself | `src/home/trade-data.js`, `src/home/trade-sites.js`, made by `scripts/trade-pics.py` ([how](scripts/trade-pictures.md)), listed in `docs/trades.md` |
 | The red thread and its automations | `thread.mjs` (markup), `thread.js` (the thread), `automations.js` (the words) |
 | The ending: the thread that writes | `src/home/finale.js`, `finale.css` |
 | "Want an ad? Want to sell?" scenes | `src/home/offer.mjs` (markup), `offer.js` (behaviour), `ads.js` (words, colours and sample sales per field), `wall.js` (the woven transition) |

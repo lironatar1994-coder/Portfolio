@@ -1,7 +1,7 @@
 // The website is the form. The hero shows one large site whose headline is not written yet: a scarlet thread runs along
 // the empty line and stands up at its end, and that is the caret. What is typed is set in the site's own typeface. When
 // the name is given it is tried on by several websites, one rising over the other, and then becomes the sign of this one.
-import { PLATES, WORDS, plateHtml } from './plates.js';
+import { PLATES, WORDS, plateArt, plateHtml } from './plates.js';
 import { wearAll } from './site-core.js';
 
 const SOFT = 'cubic-bezier(.7,0,.16,1)', OUT = 'cubic-bezier(.16,.9,.2,1)';
@@ -20,7 +20,7 @@ export function createBlank(root, { fields }) {
   function prepare(next) {
     if (!ready.has(next)) {
       wearAll(fields, [[next]]);
-      const img = new Image(); img.src = `/images/gen/${next}-hero${big ? '' : '-800'}.webp`; loaded.set(next, img);
+      const img = new Image(); img.src = plateArt(next, big); loaded.set(next, img);
       const [family, weight] = PLATES[next].font;
       ready.set(next, Promise.all([img.decode().catch(() => {}), document.fonts.load(`${weight} 80px ${family}`, 'אבג').catch(() => {})]).then(() => { ready.get(next).ok = true; if (next === id) set(top); }));
     }
@@ -126,7 +126,20 @@ export function createBlank(root, { fields }) {
     word.classList.remove('is-away'); clear(); busy--;
     if (want !== id) show(want);
   }
+  /* ---------- a moment of making ---------- */
+  /** "Building the site of": the name comes back to its own line, large, and the thread is drawn under it while the pictures arrive. */
+  async function make(ms, arrived) {
+    busy++; root.classList.add('is-making');
+    const plate = top, word = plate.querySelector('.pl-name'), q = plate.querySelector('.pl-q1'), a = glyphs(word.lastChild), line = document.createElement('i');
+    q.textContent = WORDS.making; word.classList.add('is-away'); plate.classList.remove('is-signed', 'is-asking'); set(plate);
+    line.className = 'mk-line'; line.append(document.createElement('i')); plate.append(line);
+    const fill = line.firstChild, draw = (from, to, time, easing) => fill.animate([{ transform: `scaleX(${from})` }, { transform: `scaleX(${to})` }], { duration: time, easing, fill: 'forwards' }).finished.catch(() => {});
+    fly(a, glyphs(word.lastChild), plate, { ms: 430, gap: 14 }).then(clear => { word.classList.remove('is-away'); clear(); });
+    await draw(0, .86, ms, 'cubic-bezier(.3,.1,.3,1)'); await arrived; await draw(.86, 1, 170, 'ease-out');
+    busy--;
+  }
+  function made() { root.classList.remove('is-making'); root.querySelectorAll('.mk-line').forEach(el => el.remove()); root.querySelectorAll('.pl-q1').forEach(el => { el.textContent = WORDS.name; }); }
   function toName() { ask = 1; const p = top; p.classList.remove('is-signed', 'is-asking'); write({}); }
 
-  return { prepare, show, write, measure, toField, toName, glyphs, fly, thread, sign: () => top.querySelector('.pl-name').lastChild, get id() { return id; }, get ask() { return ask; }, set ask(n) { ask = n; top.classList.toggle('is-signed', n > 1); top.classList.toggle('is-asking', n > 1); write({}); }, get busy() { return busy > 0; } };
+  return { prepare, show, write, measure, toField, toName, make, made, glyphs, fly, thread, sign: () => top.querySelector('.pl-name').lastChild, get id() { return id; }, get ask() { return ask; }, set ask(n) { ask = n; top.classList.toggle('is-signed', n > 1); top.classList.toggle('is-asking', n > 1); write({}); }, get busy() { return busy > 0; } };
 }

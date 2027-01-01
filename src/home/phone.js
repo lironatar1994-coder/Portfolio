@@ -30,7 +30,7 @@ export function startHost(stage) {
     if (wanted === key || innerWidth < 900) return;
     wanted = key; close();
     try {
-      const made = await post('/rooms', { f: field });
+      const made = await post('/rooms', { f: stage.field.base || field });
       if (wanted !== key) return;
       room = { ...made, stream: new EventSource(`${API}/rooms/${made.id}/events?as=host&key=${encodeURIComponent(made.key)}`) };
       const mine = room;
@@ -57,7 +57,8 @@ export function guestLink(hash = location.hash) {
   const q = new URLSearchParams(hash.slice(1)), id = q.get('r');
   return id && /^[\w-]{10,40}$/.test(id) ? { id, field: q.get('f'), name: [...unpack(q.get('n') || '')].slice(0, 28).join('') } : null;
 }
-export function startGuest(link, fields) {
+export async function startGuest(link, fields) {
+  if (link.field && !Object.hasOwn(fields, link.field)) await import('./trade-sites.js').then(({ addTrades }) => addTrades(fields)).catch(() => {});
   document.documentElement.classList.add('is-guest');
   const view = document.createElement('main');
   view.className = 'guest';

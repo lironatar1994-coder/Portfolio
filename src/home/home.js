@@ -10,6 +10,7 @@ const still = document.documentElement.classList.contains('still');
 
 // A phone that scanned the code on the big screen gets only its own site; everyone else gets the page.
 if (location.hash.startsWith('#r=')) import('./phone.js').then(({ guestLink, startGuest }) => { const guest = guestLink(); if (guest) startGuest(guest, fields); else home(); });
+else if (/[&#]f=(?!(?:food|beauty|build|shop|law|clinic|service|events|auto|fit|stay|estate)\b)\w/.test(location.hash)) import('./trade-sites.js').then(({ addTrades }) => addTrades(fields)).finally(home);          // a link to the site of a trade
 else home();
 
 /** Run once the lower sections have their styles. */

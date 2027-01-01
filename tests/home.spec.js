@@ -205,7 +205,7 @@ test('when the name already says the field it is written for them, and the first
   await page.keyboard.type('פיצה');
   await expect(page.locator('#trade')).toHaveValue('פיצה');
   await page.keyboard.press('Enter'); await asked(page, 3);
-  await expect(page.locator('#tools-field')).toHaveValue('food');
+  await expect(page.locator('#tools-field')).toHaveValue('pizza');
 });
 
 test('Enter keeps the field that was written for them, and a new name is a new business', async ({ page }) => {
@@ -216,6 +216,33 @@ test('Enter keeps the field that was written for them, and a new name is a new b
   await answer(page, 'מאפיית תמר');
   await expect(page.locator('#tools-field')).toHaveValue('food');
   expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('מאפיית תמר');
+});
+
+test('a trade has a site of its own, made before their eyes, and none of its pictures is loaded before they write', async ({ page }) => {
+  const asks = []; page.on('request', r => asks.push(r.url()));
+  await open(page, '/'); await page.waitForTimeout(1500);
+  expect(asks.filter(u => /-art|gen\/(?!auto|food|shop|stay|events|beauty)/.test(u))).toEqual([]);             // the words may come in the quiet, a picture may not
+  await answer(page, 'הדג של אבי', 'סושי');
+  await expect(mine(page)).toHaveClass(/s-trade/);
+  await page.goto('/#b=' + encodeURIComponent('הדג של אבי') + '&f=sushi'); await page.reload();
+  const site = page.locator('.frame > .site');
+  await expect(site).toHaveClass(/s-trade/);
+  await expect(site.locator('h2')).toHaveText('הדג של אבי');
+  await expect(page.locator('#tools-field')).toHaveValue('sushi');
+  await expect.poll(() => site.locator('.tr-art img').evaluateAll(all => all.some(i => i.offsetWidth && i.naturalWidth > 300))).toBe(true);
+  await expect.poll(() => page.locator('.fin-go').getAttribute('href').then(decodeURIComponent)).toContain('סושי');
+});
+
+test('the name alone is enough to know the trade, and the thread is drawn while the site is built', async ({ page }) => {
+  await open(page, '/');
+  await page.locator('#biz').fill('סושי אורן'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await expect(page.locator('#trade')).toHaveValue('סושי'); await page.waitForTimeout(900);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.is-making .mk-line')).toBeAttached();
+  await expect(page.getByText('בונים את האתר של')).toBeVisible();
+  await asked(page, 3);
+  await expect(page.locator('.mk-line')).toHaveCount(0);
+  await expect(page.locator('.frame > .site')).toHaveClass(/s-trade/);
 });
 
 test('the promise stands over the site, steps aside for the writing, and a shared link opens clean and sharp', async ({ page }) => {

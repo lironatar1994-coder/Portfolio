@@ -31,10 +31,11 @@ const SITES = 6, STEP = .36, SWAP = SITES * STEP, OPEN = [.02, .95], MORPH = [1.
 export function startStage({ fields, still }) {
   const act = $('.act'), theatre = $('.theatre'), opening = $('.opening'), frame = $('.frame');
   const form = $('.label'), input = $('#biz'), trade = $('#trade'), trades = $('#trade-list'), tools = $('.tools'), board = $('.board'), show = $('.show'), live = $('#stage-live'), pane = $('.frame > .site'), pen = $('.pen');
-  const list = Object.values(fields);
+  const list = Object.values(fields).filter(f => !f.base);
   let ask = 1;                                                        // 1 the name, 2 the field, 3 their site
   let kind = '';                                                      // the trade in the visitor's own words, when they searched for it
   const listeners = new Set(), approved = new Set(), arrived = new Set();
+  let find = null, told = null;                                       // the search and the trades' own sites, here once somebody writes
   let theirs = false, written = null;                                 // did they write the field themselves, and what we wrote there for them
   let field = 'auto', name = '', typed = false, chose = false, mounted = '', look = 0, tone = 0, opened = 0, picked = false, locked = false, step = 0, auto = 0;
 
@@ -77,10 +78,11 @@ export function startStage({ fields, still }) {
     tools.querySelectorAll('[data-tone]').forEach(b => { const n = +b.dataset.tone, [c1, c2] = toneOf(look, n, fields[field]); b.setAttribute('aria-pressed', n === tone); b.style.setProperty('--c1', c1); b.style.setProperty('--c2', c2); });
     theatre.classList.remove('has-order', 'is-sending', 'is-answering'); show.dataset.step = 'customer';
     document.querySelectorAll('[data-biz]').forEach(el => { el.textContent = shownName(); });
+    if (fields[field].base) { const pick = $('#tools-field'); let own = $('[data-own]', pick); if (!own) { own = new Option(); own.dataset.own = ''; pick.prepend(own); } own.value = field; own.textContent = fields[field].label; }
     $('#tools-field').value = field;
     listeners.forEach(fn => fn({ name: name.trim(), shown: shownName(), field, typed, look, tone, kind }));
   }
-  const known = () => chose || (typed && !!guess(name)), writing = () => document.activeElement === input || document.activeElement === trade;
+  const known = () => chose || (typed && !!(guess(name) || told?.(name))), writing = () => document.activeElement === input || document.activeElement === trade;
   const wall = () => hall?.dress({ name: name.trim(), field, known: known() });
   const keepLink = () => { if (name) history.replaceState(null, '', `#b=${encodeURIComponent(name)}&f=${field}${look || tone ? `&d=${look}-${tone}` : ''}`); };
   function design(nextLook, nextTone = 0) { look = (nextLook + looks.length) % looks.length; tone = look ? (nextTone + TONES) % TONES : 0; mount(); keepLink(); tell('scene', { n: look % 5 }); }
@@ -131,10 +133,17 @@ export function startStage({ fields, still }) {
   function setAsk(n) { ask = n; theatre.dataset.ask = n; $('.blank', frame).inert = n === 3; aimCard(); }
   const sign = () => { form.querySelector('[data-sign]').textContent = name.trim(); };
   /** What the name already says about the field, in one word: "מאפיית אורי" is a bakery. */
-  const readField = () => { const g = guess(name); if (!g) return ''; for (const word of name.split(/\s+/)) { const hit = word.length > 2 && find?.(word, null, 3).find(t => t.field === g); if (hit) return hit.name; } return fields[g].label; };
+  const readField = () => { const own = told?.(name), g = guess(name); if (own) return own; if (!g) return null; for (const word of name.split(/\s+/)) { const hit = word.length > 2 && find?.(word, null, 3).find(t => t.base === g); if (hit) return hit; } return { name: fields[g].label, field: g }; };
+  /** Write the field for them, when the name already says it. */
+  function prewrite() {
+    written = chose ? { name: kind || fields[field].label, field } : readField(); trade.value = written?.name || '';
+    if (written && written.field !== field) { look = 0; tone = 0; setField(written.field); mount(); }
+  }
   async function toField() {
     setAsk(2); sign(); live.textContent = `${name.trim()}. מה התחום?`;
-    trade.value = chose ? kind || fields[field].label : readField(); written = trade.value ? { name: trade.value, field: chose ? field : guess(name) } : null;
+    prewrite();
+    // Written faster than the trades could arrive: the answer is read again when they do, unless something was typed meanwhile.
+    if (!told) learn().then(() => { if (ask !== 2 || theirs || trade.value !== (written?.name || '')) return; prewrite(); trade.select(); if (!blank.busy) { blank.write({ field: trade.value }); caret(trade); } cover('drop'); });
     trade.focus({ preventScroll: true }); restart();                  // in the same touch, so the keyboard of a phone stays up
     trade.select();                                                   // an answer we wrote for them gives way to the first key, and Enter keeps it
     if (still) return;
@@ -167,10 +176,15 @@ export function startStage({ fields, still }) {
   async function reveal() {
     if (!still && ask !== 2) return;
     shut(); document.activeElement?.blur?.(); look = 0; tone = 0; restart(); mount(); wall(); keepLink();
+    if (showing) return;
     live.textContent = `האתר של ${name.trim()} מוכן. אפשר לגלול לעיצוב הבא, או להיכנס אליו.`;
     if (still) { setAsk(3); frame.scrollIntoView({ block: 'center' }); return; }
     showing = true; clearTimeout(soonFit); fit();
-    const cloth = $('.blank', frame), layers = [cloth, ...fitting], each = 860, gap = 300, last = (layers.length - 1) * gap;
+    const cloth = $('.blank', frame); cloth.inert = true;
+    await blank.show(field, 'drop', 700);
+    const arrived = Promise.race([Promise.all([blank.prepare(field), ...[pane, ...fitting].flatMap(el => [...el.querySelectorAll('img')]).filter(i => i.offsetWidth).map(i => i.decode().catch(() => {}))]), new Promise(done => setTimeout(done, 4500))]);
+    await blank.make(1050, arrived);
+    const layers = [cloth, ...fitting], each = 860, gap = 300, last = (layers.length - 1) * gap;
     setAsk(3); cloth.classList.add('is-leaving'); fitting.forEach(el => el.classList.add('is-on')); fitting = []; fitted = '';
     $('.label', cloth).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
     breathe(.08, last + 1150); tell('open');
@@ -190,12 +204,12 @@ export function startStage({ fields, still }) {
       title.style.visibility = '';
     }
     await Promise.all(lifts); showing = false; cloth.classList.remove('is-leaving', 'is-turning');
-    cloth.getAnimations({ subtree: true }).forEach(run => run.playState === 'finished' && run.cancel()); blank.write({ field: '' }); site.refine();
+    cloth.getAnimations({ subtree: true }).forEach(run => run.playState === 'finished' && run.cancel()); blank.made(); blank.write({ field: '' }); site.refine();
   }
 
   /* ---------- the field: written, with suggestions ---------- */
-  let find = null, options = [], at = -1;
-  const learn = () => import('./trades.js').then(m => { find = m.findTrades; });
+  let options = [], at = -1;
+  const learn = () => Promise.all([import('./trades.js'), import('./trade-sites.js')]).then(([search, sites]) => { sites.addTrades(fields); find = search.findTrades; told = search.tradeIn; });
   const everything = () => list.map(f => ({ field: f.id, name: f.label }));
   const arrow = () => { const svg = $('.next .i', form).cloneNode(true); return svg; };
   function suggest() {
@@ -250,8 +264,9 @@ export function startStage({ fields, still }) {
     name = cut(input.value.replace(/\s+/g, ' ').trimStart());
     typed = !!name.trim(); blank?.write({ name }); sign();
     // A new name may be a new business: only a field they wrote themselves stays, and only if the name does not say otherwise.
-    if (chose && !(theirs && !guess(name))) { chose = false; theirs = false; }
-    if (!chose) { kind = ''; const g = guess(name); if (g && (g !== field || look)) { look = 0; tone = 0; restart(); setField(g); } }
+    const g = told?.(name)?.field || guess(name);
+    if (chose && !(theirs && !g)) { chose = false; theirs = false; }
+    if (!chose) { kind = ''; if (g && (g !== field || look)) { look = 0; tone = 0; restart(); setField(g); } }
     clearTimeout(soon); soon = setTimeout(() => { mount(); wall(); cover('drop', 820); }, 60);
     if (name.length > before) tell('key', { i: name.length - 1, n: name.length });
   });

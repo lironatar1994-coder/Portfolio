@@ -34,7 +34,7 @@ export function nextDays(count = 4, { from = new Date(), friday = true } = {}) {
 }
 
 // The light versions of the photographs: a card on the wall of sites is small, and the first screen should be quick.
-const SMALL = { hero: '-hero-480.webp', items: '-s.webp' };
+const SMALL = { items: '-s.webp' };
 // Every design brings its own styles, the first time it is worn.
 const worn = new Set();
 function wear(id, css) { hang([[id, css]]); }
@@ -44,20 +44,20 @@ function hang(list) {
   const style = document.createElement('style'); style.textContent = fresh.map(([, css]) => css()).join('\n'); document.head.append(style);
 }
 /** The styles of several designs in one go: the page is restyled once, not once for each. specs: [field, look] */
-export const wearAll = (fields, specs) => hang(specs.map(([id, look]) => look ? [`look-${look}`, () => lookCss(look)] : [id, () => fields[id].css]));
+export const wearAll = (fields, specs) => hang(specs.map(([id, look]) => look ? [`look-${look}`, () => lookCss(look)] : [fields[id].wear || id, () => fields[id].css]));
 /**
  * Draw one design of a field into `root`: look 0 is the field's own, 1 to 5 are looks.js. Pictures that are already
  * there stay the same elements, so a name can change on every key without a flicker.
  * small: only small pictures, for good. light: small ones until refineSite() is called.
  */
 export function dressSite(root, f, { name, look = 0, tone = 0, small = false, light = false, after = '' }) {
-  look ? wear(`look-${look}`, () => lookCss(look)) : wear(f.id, () => f.css);
+  look ? wear(`look-${look}`, () => lookCss(look)) : wear(f.wear || f.id, () => f.css);
   let html = look ? lookHtml(look, tone, f, name) : f.html({ name: esc(name), esc, shekel, icon, f });
-  if (small) html = html.replace(/-hero(?:-800)?\.webp/g, SMALL.hero).replace(/ srcset="[^"]*"/g, '').replace(/(-items-\d)\.webp/g, `$1${SMALL.items}`).replace(/ id="[^"]*"/g, '');
-  else if (light) html = html.replace(/src="([^"]+-hero)\.webp" srcset=/g, 'src="$1-800.webp" data-srcset=').replace(/src="([^"]+-items-\d)\.webp"/g, `src="$1${SMALL.items}" data-src="$1.webp"`);
+  if (small) html = html.replace(/-(hero|art)(?:-800)?\.webp/g, '-$1-480.webp').replace(/ srcset="[^"]*"/g, '').replace(/(-items-\d)\.webp/g, `$1${SMALL.items}`).replace(/ id="[^"]*"/g, '');
+  else if (light) html = html.replace(/src="([^"]+-(?:hero|art))\.webp" srcset=/g, 'src="$1-800.webp" data-srcset=').replace(/src="([^"]+-items-\d)\.webp"/g, `src="$1${SMALL.items}" data-src="$1.webp"`);
   const kept = [...root.querySelectorAll('img')], same = (a, b) => a.className === b.className && a.getAttribute('src') === b.getAttribute('src') && a.getAttribute('style') === b.getAttribute('style');
-  root.className = look ? lookClass(look, tone) : `site s-${f.id}`;
-  root.style.cssText = nameVars(name) + (look ? lookVars(f) : '');
+  root.className = look ? lookClass(look, tone) : `site ${f.cls || `s-${f.id}`}`;
+  root.style.cssText = nameVars(name) + (look ? lookVars(f) : f.vars || '');
   root.innerHTML = html + after;
   for (const img of root.querySelectorAll('img')) { const n = kept.findIndex(k => same(k, img)); if (n >= 0) img.replaceWith(kept.splice(n, 1)[0]); }
 }

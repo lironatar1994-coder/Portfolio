@@ -8,7 +8,7 @@ const money = n => `${n.toLocaleString('en-US')} ₪`;
 
 // ask and say: what a customer writes, and what the bot answers. news: what the business tells all its customers at once.
 // meet: what is put in the diary. sums: what customers pay.
-const words = {
+export const words = {
   food: { ask: 'אפשר מגש ל־12 איש לשישי?', say: 'בשמחה. מוכן בשישי ב־10:00. לשמור לך?', news: 'היום יצא מהתנור לחם חדש.', meet: 'האיסוף', sums: [280, 32, 46, 190, 64] },
   build: { ask: 'כמה עולה לשפץ מטבח?', say: 'תלוי בגודל. אפשר לקבוע מדידה. מתי נוח לך?', news: 'נפתח יומן המדידות לחודש הבא.', meet: 'המדידה', sums: [9500, 2400, 12800, 3600, 6200] },
   beauty: { ask: 'יש תור לתספורת ביום חמישי?', say: 'יש. ב־12:00 או ב־16:30. מה מתאים?', news: 'נפתחו תורים לשבוע הבא.', meet: 'התור', sums: [220, 140, 380, 290, 160] },

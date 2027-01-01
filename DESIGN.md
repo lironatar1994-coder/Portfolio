@@ -20,6 +20,9 @@ An Israeli business owner about to spend thousands of shekels, **usually on a ph
 - **Show, do not explain.** One short question and the thing itself, moving. If a section needs a paragraph, it is the wrong section.
 - **Never crowded.** The owner's word about the first version of the hero was "crowded, crowded, crowded". One thing at a time: one question, one picture, one way on. About five elements on the phone's first screen. Remove before adding.
 - The field is written, not picked from tags. The search (`trades.js`) suggests while typing. When the name already says it, the answer is written and selected, so Enter keeps it and the first key replaces it.
+- **A trade has a site of its own.** One picture made for it, without a word in it; the name, line, prices and button are live text over its empty wall or on its blank sign. No two neighbours share a typeface, a colour or a layout. The bar is a site of the year: a picture that is only correct is made again.
+- Between the answer and the site there is one short moment: the name returns to its line, "בונים את האתר של" stands above it, and the thread is drawn under it while the pictures arrive.
+- The promise (החזון שלכם כבר כאן) stands over the site and steps aside while somebody writes.
 - On a phone the keyboard covers the lower half: question, text and suggestions stay in the top 380 pixels.
 - The first picture is the garage with the red car: black and red, and no blue.
 - On the hero there is one thing to do: answer the question. No WhatsApp button and no sound button until it has passed.
