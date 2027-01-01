@@ -65,6 +65,7 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .top .btn{transition:opacity .3s,visibility .3s,background .25s}
 /* the row belongs to the hero underneath it as well */
 .top.at-hero{pointer-events:none}.top.at-hero>*{pointer-events:auto}
+.top.is-asking .mark{visibility:hidden}.top .mark{transition:opacity .6s}.top.is-asking .mark{opacity:0}
 .top.at-hero :is(.btn,.sound){position:absolute;left:var(--gut);opacity:0;visibility:hidden}
 
 @media (min-width:900px){:root{--axis:var(--gut);--head-h:84px}}
@@ -74,7 +75,7 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 @font-face{font-family:'Secular One';src:url(/fonts/sites/secular-one-400.woff2) format('woff2');font-weight:400;font-display:swap}
 .act{height:316vh;height:316lvh;position:relative}
 .act.is-picked{height:576vh;height:576lvh}
-.theatre{--dock:64px;position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--night)}
+.theatre{--dock:64px;position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;overflow:clip;background:var(--night)}
 /* behind the phone the stage turns scarlet */
 .theatre::before{content:'';position:absolute;z-index:0;inset:0;background:radial-gradient(120% 90% at 78% 12%,#ef2a25,#c91318 46%,#8d0a12);opacity:calc(var(--m,0)*1.4)}
 .silk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
@@ -97,23 +98,36 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
   mask:linear-gradient(#000 50.2%,transparent 0) 100% 0/var(--off) 18% repeat-y,linear-gradient(transparent 49.8%,#000 0) 0 0/var(--off) 18% repeat-y}
 .site.site-old.is-off{--off:0%}
 
-/* Step one and step two are written on the site itself: a quiet cover, with a thread for a line and a caret. */
-.blank{--room:342px;--s1:96px;--s2:58px;--s0:34px;--pad:24px;--ink:#fbf2e2;--hide:0;position:absolute;z-index:3;inset:0;overflow:hidden;color:var(--ink);background:var(--coal);cursor:text}
-.plate{isolation:isolate;position:absolute;inset:0;overflow:hidden;background:var(--top);color:var(--ink);pointer-events:none}
-.plate img{position:absolute;inset:auto 0 0;width:100%;height:min(66%,calc(100% - 206px));object-fit:cover;transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 46%);mask:linear-gradient(transparent,#000 46%)}
-.plate::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 60%,rgb(8 4 5/.34));}
-.plate.is-art img{inset:0;height:100%;object-position:50% 0!important;-webkit-mask:none;mask:none}
-.plate.is-sign img{-webkit-mask:linear-gradient(transparent 38%,#000 52%);mask:linear-gradient(transparent 38%,#000 52%)}
-.pl-q,.asked label{position:absolute;right:var(--pad);top:25px;font:700 33px/1.15 var(--head);letter-spacing:-.045em}
+/* The first screen: the question, one line to write on, and the studio's name written with a rope. The line is the
+   beginning of that rope. Everything is placed here, by CSS alone, so nothing moves when the scripts arrive. */
+.theatre{--u:1px;--pen:170px;--ly:calc(var(--pen) + 34px);--foot:88px;--r1:calc(var(--tall-w)/var(--tall-h));--lx:calc(var(--tall-x)/var(--tall-w)*var(--lw));
+  --lw:clamp(74vw,calc((100svh - var(--ly) - var(--foot))*var(--r1)),calc(100vw - 40px));--top:calc(var(--ly) + max(0px,(100svh - var(--ly) - var(--foot) - var(--lw)/var(--r1))*.42))}
+.logo{position:absolute;z-index:6;left:calc(50% - var(--lw)/2);top:var(--top);width:var(--lw);pointer-events:none}
+.logo svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 22px rgb(255 50 36/.34))}
+.logo-wide{display:none!important}
+/* the drop from the line to the L, until the drawn rope takes over */
+.logo::before{content:'';position:absolute;left:calc(var(--lx) - 2px);bottom:calc(100% - 8px);width:26px;height:calc(var(--top) - var(--pen) + 10px);border:solid #d5191b;border-width:4px 0 0 4px;border-radius:26px 0 0 0}
+.logo.is-drawn{visibility:hidden;transition:visibility 0s .3s}
+.rope{position:absolute;z-index:6;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}.rope.is-on{opacity:1;transition:opacity .28s}
+.theatre:not([data-ask='3']):not(.is-making) .frame{visibility:hidden}
+.is-making .frame{box-shadow:none!important}
+.theatre[data-ask='3']:not(.is-making) .logo{visibility:hidden}
+
+.blank{--s1:86px;--s2:58px;--s0:32px;--key:82px;--pf:'Secular One';--pw:400;--pad:var(--axis);--ink:var(--bone);position:absolute;z-index:7;inset:0;overflow:hidden;color:var(--ink);cursor:text}
+.plate{position:absolute;inset:0;pointer-events:none}
+.line{position:absolute;right:var(--pad);width:calc(100% - 2*var(--pad));height:0;visibility:hidden}
+.pl-q,.asked label{position:absolute;right:var(--pad);top:11px;font:700 min(8.9vw,35px)/1.05 var(--head);letter-spacing:-.05em;white-space:nowrap}
 .pl-q{z-index:1;transition:opacity .35s,transform .7s var(--ease)}
-.pl-w{position:absolute;z-index:1;right:var(--pad);top:64px;display:block;white-space:pre;line-height:0;font-family:var(--pf),var(--head);font-weight:var(--pw);letter-spacing:-.03em}
+.pl-w{position:absolute;z-index:1;right:var(--pad);top:49px;display:block;white-space:pre;line-height:0;font-family:var(--pf),var(--head);font-weight:var(--pw);letter-spacing:-.03em}
 .pl-w i{display:inline-block;width:0;height:100px}
-.pl-w.is-ghost{padding-right:16px}.pl-w.is-ghost span{opacity:.5}
-.pl-field{top:112px}.pl-field i{height:70px}
-.pl-q2{top:74px;font-size:28px}
+/* the size the script will find for the first words, so they stand still when it comes */
+.pl-name.is-ghost{font-size:min(86px,calc((100vw - 2*var(--pad) - 14px)*.292))}
+.pl-w.is-ghost{padding-right:14px}.pl-w.is-ghost span{opacity:.42}
+.pl-field{top:81px}.pl-field i{height:70px}
+.pl-q2,.ask-field label{top:59px;font-size:27px}
 .pl-q2,.pl-field{opacity:0;transform:translateY(18px)}
 .pl-field{transition:opacity .35s .08s,transform .7s .08s var(--ease)}
-.is-signed .pl-name{top:8px}.is-signed .pl-name i{height:46px}
+.is-signed .pl-name{top:-2px}.is-signed .pl-name i{height:46px}
 .is-signed .pl-q1,.is-turning .pl-q1{opacity:0;transition-duration:.15s}
 .is-asking .pl-q2,.is-asking .pl-field{opacity:1;transform:none}
 .pl-name.is-away{visibility:hidden}
@@ -122,50 +136,47 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 
 .label{position:absolute;z-index:4;inset:0}
 .asked label{opacity:0}
-.asked input{position:absolute;right:var(--pad);top:66px;width:min(var(--room),calc(100% - 2*var(--pad)));height:112px;padding:0;border:0;outline:0;background:none;color:transparent;caret-color:transparent;font-family:var(--pf),var(--head);font-weight:var(--pw);font-size:var(--f1,60px);letter-spacing:-.03em;line-height:1}
+.asked input{position:absolute;right:var(--pad);top:52px;width:calc(100% - 2*var(--pad));height:112px;padding:0;border:0;outline:0;background:none;color:transparent;caret-color:transparent;font-family:var(--pf,'Secular One'),var(--head);font-weight:var(--pw,400);font-size:var(--f1,60px);letter-spacing:-.03em;line-height:1}
 .asked input.is-inside{caret-color:var(--ink)}
 /* written before the scripts are here: the real letters show until the drawn ones take over */
 .blank:not(.is-ready) .asked input{color:var(--ink)}.blank:not(.is-ready):has(#biz:not(:placeholder-shown)) .pl-name{visibility:hidden}
-.asked input::selection{background:color-mix(in srgb,var(--ink) 17%,transparent)}
+.asked input::selection{background:rgb(255 69 54/.42)}
 .is-turning .asked input::selection{background:none}
 .frame>.site:focus{outline:0}
-.ask-field label{top:74px;font-size:28px}.ask-field input{top:118px;height:76px;font-size:var(--f2,48px)}
+.ask-field input{top:88px;height:76px;font-size:var(--f2,48px)}
 [data-ask='1'] .ask-field,[data-ask='2'] .ask-name,[data-ask='3'] .asked,[data-ask='1'] .rename,[data-ask='3'] .rename,[data-ask='3'] .pen{display:none}
-/* the thread: what is still to be written, and its end stands up as the caret */
-.pen{position:absolute;z-index:3;left:0;right:var(--pad);top:184px;height:5px;pointer-events:none}
-.pen::before{content:'';position:absolute;inset:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#8f0c12,#d5191b 30%,#ff4536);transform-origin:0 50%;transform:scaleX(var(--left,1));transition:transform .22s var(--ease)}
+/* the thread: what is still to be written, and its end stands up as the caret. At its other end it turns down to the logo. */
+.pen{position:absolute;z-index:3;left:calc(50% - var(--lw)/2 + var(--lx) + 25px);right:var(--pad);top:calc(var(--pen) - 2.5px);height:5px;pointer-events:none}
+.pen::before{content:'';position:absolute;inset:0;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#d5191b,#ff4536);transform-origin:0 50%;transform:scaleX(var(--left,1));transition:transform .22s var(--ease)}
 .pen::after{content:'';position:absolute;right:0;bottom:0;width:5px;height:92px;border-radius:3px;background:#ff4536;transform:translateX(var(--x,0px));transition:transform .22s var(--ease);animation:blink 1.15s steps(1) infinite}
 .is-writing .pen::after{animation-delay:.5s}
 @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
-[data-ask='2'] .pen{top:196px}[data-ask='2'] .pen::after{height:62px}
+[data-ask='2'] .pen::after{height:62px}
 .blank:has(input:focus) .pen::before{box-shadow:0 0 24px rgb(255 69 54/.95)}
-.is-turning .pen{opacity:0}
-.next{position:absolute;left:var(--pad);top:210px;display:grid;place-items:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--dye);color:#fff;opacity:0;visibility:hidden;transform:translateX(26px) scale(.6);transition:opacity .25s,transform .5s cubic-bezier(.3,1.5,.5,1),visibility .25s}
-.blank .next{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 26%,transparent)}
+.next{position:absolute;left:var(--pad);top:calc(var(--pen) - 72px);display:grid;place-items:center;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:var(--dye);color:#fff;opacity:0;visibility:hidden;transform:translateX(26px) scale(.6);transition:opacity .25s,transform .5s cubic-bezier(.3,1.5,.5,1),visibility .25s}
 .next .i{width:28px;height:28px;stroke-width:2.1}
 .has-text .next{opacity:1;visibility:visible;transform:none}
 .has-list .next,.is-turning .next,[data-ask='3'] .next{opacity:0;visibility:hidden;transform:translateX(26px) scale(.6)}
 .next:hover{background:var(--hot)}
 .blank :focus-visible{outline:3px solid #fff;outline-offset:3px}.asked input:focus-visible{outline:0}
-.rename{position:absolute;inset:13px 0 auto;height:56px;padding:0 var(--pad);border:0;background:none;color:var(--ink);text-align:left;font-weight:600;font-size:16px}
+.rename{position:absolute;inset:0 0 auto;height:56px;padding:0 var(--pad);border:0;background:none;color:var(--ink);text-align:left;font-weight:600;font-size:16px}
 .rename span:last-child{display:inline-block;padding:12px 0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;opacity:.9}
 .is-turning .rename{opacity:0}
-/* building: the name is back on its line, and the thread under it is drawn from the right as the pictures arrive */
+/* building: the name is back on its line, and the rope is on its way */
 .is-making :is(.asked,.pen,.next,.rename,#trade-list){visibility:hidden!important}
-.plate.is-made .pl-q1{opacity:1!important;transition-duration:.35s}
-.mk-line{position:absolute;z-index:1;left:0;right:var(--pad);top:184px;height:5px;border-radius:3px 0 0 3px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
-.mk-line i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#8f0c12,#d5191b 30%,#ff4536);box-shadow:0 0 22px rgb(255 69 54/.8);transform-origin:100% 50%;transform:scaleX(0)}
-#trade-list{position:absolute;z-index:5;top:206px;inset-inline:0;max-height:min(224px,calc(100% - 206px));overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 46px;background:linear-gradient(var(--top) calc(100% - 46px),transparent);scrollbar-width:none}
+.plate.is-made .pl-q1{opacity:1!important;transition-duration:.3s;transition-delay:.2s}
+.plate.is-gone .pl-q1{opacity:0!important}
+.has-landed .pl-name{opacity:0;transition:opacity .3s}
+#trade-list{position:absolute;z-index:5;top:calc(var(--pen) + 6px);inset-inline:0;max-height:min(236px,calc(100% - var(--pen)));overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 50px;background:linear-gradient(var(--night) calc(100% - 50px),transparent);scrollbar-width:none}
+#trade-list.is-long{padding-bottom:16px;background:var(--night);-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 #trade-list[hidden]{display:none}
 #trade-list [role=option]{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:47px;font-family:var(--pf),var(--head);font-weight:var(--pw);font-size:24px;line-height:1.1;letter-spacing:-.02em;cursor:pointer}
-#trade-list [role=option]+[role=option]{border-top:1px solid color-mix(in srgb,var(--ink) 24%,transparent)}
+#trade-list [role=option]+[role=option]{border-top:1px solid rgb(255 244 239/.2)}
 #trade-list [role=option] .i{width:38px;height:38px;padding:8px;border-radius:50%;background:var(--dye);color:#fff;stroke-width:2.3;opacity:0;transform:translateX(10px) scale(.7);transition:opacity .2s,transform .3s var(--ease)}
 #trade-list [aria-selected=true] .i{opacity:1;transform:none}
 .trade-none{padding:8px 0 10px;font-weight:600;font-size:17px}
 .edge{position:absolute;z-index:31;inset:-2px 0 auto;height:4px;background:linear-gradient(90deg,#d5191b,#ff6a58,#d5191b);box-shadow:0 0 26px 5px rgb(255 60 40/.7);opacity:0;pointer-events:none}
 .theatre[data-ask='3'] .blank{visibility:hidden}
-.theatre .blank.is-leaving{visibility:visible;z-index:6}
-.site.site-pass{position:absolute;inset:0;visibility:hidden}.site.site-pass.is-on{visibility:visible}
 .site-old{position:absolute;inset:0;z-index:4}
 
 /* The stage is dark while they write. When their site stands there, the lights go up. */
@@ -175,10 +186,13 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 
 .opening{position:absolute;z-index:5;inset:0;color:var(--bone);will-change:opacity,transform;pointer-events:none}
 .opening h1{position:absolute;inset:0;font:inherit;letter-spacing:0}
-/* The promise. It stands over the empty site, steps aside for the writing, and is there again when it has come true. */
-.h-big{position:absolute;right:var(--axis);top:var(--head-h);height:54px;display:flex;align-items:center;font:700 min(9.9vw,42px)/1 var(--head);letter-spacing:-.055em;white-space:nowrap;transition:opacity .3s,transform .6s var(--ease)}
-.h-what{position:absolute;inset-inline:var(--axis);bottom:calc(var(--bar) + 12px);font:600 16px/1.3 var(--text);color:var(--ash);transition:opacity .4s}
-.is-writing .h-big,.theatre[data-ask='2'] .h-big{opacity:0;transform:translateY(-16px)}
+/* The promise. Quiet at the foot of the first screen, aside while they write, and over their site when it has come true. */
+.h-big{position:absolute;right:var(--axis);top:var(--head-h);height:54px;display:flex;align-items:center;font:700 min(9.9vw,42px)/1 var(--head);letter-spacing:-.055em;white-space:nowrap;transition:opacity .5s .1s,transform .7s .1s var(--ease)}
+.h-what{position:absolute;inset-inline:var(--axis);bottom:calc(var(--bar) + 14px);font:600 15.5px/1.3 var(--text);color:var(--ash);transition:opacity .4s}
+.theatre:not([data-ask='3']) .h-big{top:auto;bottom:calc(var(--bar) + 38px);height:30px;font-size:25px;transition-duration:.3s;transition-delay:0s}
+.is-making:not([data-ask='3']) :is(.h-big,.h-what),.is-writing:not([data-ask='3']) :is(.h-big,.h-what),.theatre[data-ask='2'] :is(.h-big,.h-what){opacity:0}
+.theatre[data-ask='2'] .h-big{transform:translateY(14px)}
+@media (max-height:520px){.theatre:not([data-ask='3']) :is(.h-big,.h-what){opacity:0}}
 [data-ask='3'] .h-what{opacity:0}
 .anew,.steps{transition:opacity .5s .5s,visibility .5s .5s}
 .anew{position:absolute;left:var(--axis);top:calc((var(--head-h) - 44px)/2);height:44px;padding:0;border:0;background:none;color:var(--bone);font-weight:600;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;pointer-events:auto}
@@ -289,7 +303,8 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .still .theatre{position:static;height:auto;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding-bottom:60px}
 .still .silk,.still .hall,.still .tools,.still .cord{display:none}
 .still .opening{order:-1;position:static;padding:96px var(--gut) 0;pointer-events:auto}
-.still :is(.glow,.blank,.dive,.anew,.steps,.pen,.rename,.edge){display:none!important}
+.still :is(.glow,.blank,.dive,.anew,.steps,.pen,.rename,.edge,.rope,.line,.logo::before){display:none!important}
+.still .top.is-asking .mark{visibility:visible;opacity:1}.still .frame{visibility:visible!important}.still .logo{order:-1;position:static;visibility:visible!important;width:min(100% - 2*var(--gut),1100px);margin:0 auto}.still .logo{z-index:0}.still .opening{order:-2;position:relative;z-index:8}.still :is(.h-big,.h-what){opacity:1!important;transform:none!important}.still .logo::before{display:none}
 .still .opening h1{position:static}
 .still :is(.h-big,.h-what){position:static;display:block;height:auto;opacity:1;transform:none;white-space:normal}
 .still .h-big{font-size:clamp(38px,9vw,72px);line-height:1.02;margin-bottom:10px}
@@ -355,43 +370,34 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
   .foot{padding-bottom:max(26px,env(safe-area-inset-bottom))}
 }
 
-/* the first screen on a large screen: the words take the empty wall at the right of the photograph */
+/* the first screen on a large screen: the same rope in one line, and the line they write on crosses the whole stage */
 @media (min-width:900px){
-  .blank{--room:530px;--s1:160px;--s2:132px;--s0:64px;--pad:90px}
-  .plate img{inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,#000 34%,transparent 78%);mask:linear-gradient(90deg,#000 34%,transparent 78%);transform-origin:0 50%;object-position:0 60%!important}
-  .plate::after{display:none}
-  .pl-q,.asked label{top:218px;font-size:56px}
-  .pl-w{top:286px}.pl-w i{height:190px}
-  .is-signed .pl-name{top:52px}.is-signed .pl-name i{height:64px}
-  .asked input{top:300px;height:210px}
-  .blank{--line:min(var(--room),37vw)}
-  .asked input{width:var(--line)}
-  .plate.is-art img{object-position:0 60%!important;-webkit-mask:linear-gradient(90deg,#000 50%,transparent 84%);mask:linear-gradient(90deg,#000 50%,transparent 84%)}
-  .mk-line{left:auto;width:var(--line);top:512px;height:7px}
-  .pen{left:auto;width:var(--line);top:512px;height:7px}.pen::after{width:7px;height:176px}
-  .next{top:556px;left:auto;right:calc(var(--pad) + var(--line) - 88px);width:88px;height:88px}.next .i{width:40px;height:40px}
-  .blank{--s2:118px}.pl-q2,.ask-field label{top:184px;font-size:50px}.pl-field{top:252px}.pl-field i{height:140px}
-  .ask-field input{top:262px;height:150px}
-  [data-ask='2'] .pen{top:424px}[data-ask='2'] .pen::after{height:128px}
-  [data-ask='2'] .next{top:468px}
-  .rename{inset:60px var(--pad) auto auto;width:calc(var(--sw,0px) + 90px);height:64px;padding:0;font-size:22px}
-  #trade-list{top:452px;left:auto;right:var(--pad);width:460px;padding:0;max-height:340px;background:none}
-  #trade-list [role=option]{min-height:80px;font-size:38px}#trade-list [role=option] .i{width:58px;height:58px;padding:14px}
-  .trade-none{font-size:24px}
+  .theatre{--pen:calc(246*var(--u));--ly:calc(var(--pen) + 40*var(--u));--foot:calc(104*var(--u));--r1:calc(var(--wide-w)/var(--wide-h));--lx:calc(var(--wide-x)/var(--wide-w)*var(--lw));--lw:clamp(54vw,calc((100svh - var(--ly) - var(--foot))*var(--r1)),calc(100vw - 2*var(--gut) + 30px))}
+  .logo-tall{display:none!important}.logo-wide{display:block!important}
+  .logo::before{left:calc(var(--lx) - 3px);width:40px;height:calc(var(--top) - var(--pen) + 11px);border-width:6px 0 0 6px;border-radius:40px 0 0 0}
+  /* sizes of type, in units of --u */
+  .blank{--s1:132px;--s2:104px;--s0:42px;--key:104px}
+  .pl-name.is-ghost{font-size:calc(132*var(--u))}
+  .line{width:min(calc(700*var(--u)),46vw)}.asked input{width:min(calc(700*var(--u)),46vw)}
+  .pl-q,.asked label{top:calc(22*var(--u));font-size:calc(44*var(--u))}
+  .pl-w{top:calc(28*var(--u))}.pl-w i{height:calc(190*var(--u))}
+  .asked input{top:calc(74*var(--u));height:calc(160*var(--u))}
+  .pen{left:calc(50% - var(--lw)/2 + var(--lx) + 39px);top:calc(var(--pen) - 3px);height:6px}.pen::after{width:6px;height:calc(138*var(--u))}
+  .next{left:auto;right:calc(var(--pad) + min(700*var(--u),46vw) - 84*var(--u));top:calc(var(--pen) - 104*var(--u));width:calc(84*var(--u));height:calc(84*var(--u))}.next .i{width:44%;height:44%}
+  .pl-q2,.ask-field label{top:calc(84*var(--u));font-size:calc(38*var(--u))}.pl-field{top:calc(78*var(--u))}.pl-field i{height:calc(140*var(--u))}
+  .ask-field input{top:calc(118*var(--u));height:calc(116*var(--u))}
+  [data-ask='2'] .pen::after{height:calc(104*var(--u))}
+  .is-signed .pl-name{top:0}.is-signed .pl-name i{height:calc(60*var(--u))}
+  .rename{inset:calc(10*var(--u)) var(--pad) auto auto;width:calc(var(--sw,0px) + 110*var(--u));height:calc(64*var(--u));padding:0;font-size:calc(20*var(--u))}
+  #trade-list{top:calc(var(--pen) + 10*var(--u));left:auto;right:var(--pad);width:min(calc(700*var(--u)),46vw);padding:0 0 calc(40*var(--u));max-height:calc(270*var(--u));background:linear-gradient(var(--night) 76%,transparent)}
+  #trade-list.is-long{background:var(--night)}
+  #trade-list [role=option]{min-height:calc(72*var(--u));font-size:calc(36*var(--u))}#trade-list [role=option] .i{width:calc(52*var(--u));height:calc(52*var(--u));padding:calc(12*var(--u))}
+  .trade-none{font-size:calc(22*var(--u))}
   .h-big{height:66px;right:calc((100vw - var(--card-w,86vw))/2 + 4px);font-size:clamp(44px,4.5vw,76px)}
-  .h-what{inset:0 calc(var(--gut) + 150px) auto auto;height:var(--head-h);display:flex;align-items:center;font-size:17px}
+  .theatre:not([data-ask='3']) .h-big{right:var(--axis);bottom:calc(50*var(--u));height:calc(36*var(--u));font-size:calc(32*var(--u))}
+  .h-what{bottom:calc(20*var(--u));font-size:calc(18*var(--u))}
   .anew{left:auto;right:calc(var(--gut) + 150px);font-size:17px}
   .steps{left:calc(50% - 190px);right:calc(50% - 190px);height:60px;font-size:18px}
 }
 /* and on a very large one they grow with it */
-@media (min-width:1680px) and (min-height:860px){
-  .blank{--room:690px;--s1:208px;--s2:154px;--s0:83px;--pad:118px}
-  .pl-q,.asked label{top:284px;font-size:73px}.pl-w{top:372px}.pl-w i{height:247px}
-  .is-signed .pl-name{top:68px}.is-signed .pl-name i{height:83px}
-  .asked input{top:390px;height:273px}.mk-line{top:666px;height:9px}.pen{top:666px;height:9px}.pen::after{width:9px;height:229px}
-  .next{top:724px;right:calc(var(--pad) + var(--line) - 114px);width:114px;height:114px}.next .i{width:52px;height:52px}
-  .pl-q2,.ask-field label{top:239px;font-size:65px}.pl-field{top:328px}.pl-field i{height:182px}.ask-field input{top:341px;height:195px}
-  [data-ask='2'] .pen{top:552px}[data-ask='2'] .pen::after{height:166px}[data-ask='2'] .next{top:610px}
-  .rename{top:78px;width:calc(var(--sw,0px) + 116px);height:83px;font-size:27px}
-  #trade-list{top:588px;width:598px;max-height:440px}#trade-list [role=option]{min-height:104px;font-size:49px}#trade-list [role=option] .i{width:75px;height:75px;padding:18px}
-}
+@media (min-width:1680px) and (min-height:860px){.theatre{--u:1.28px}}

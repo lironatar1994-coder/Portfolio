@@ -23,8 +23,8 @@ if (only !== 'share') {
 if (only !== 'icons') {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } }), out = resolve(home, `.${shareImage}`);
   await page.goto(process.env.BASE || 'http://127.0.0.1:4173/');
-  // The hero as a visitor meets it: the red car, the question, and the thread that waits. Without the menu, and standing still.
-  await page.addStyleTag({ content: `.top nav{display:none!important}.pen::after{animation:none!important}.top .mark{font-size:34px!important}.h-what{right:calc(var(--gut) + 200px)!important;font-size:22px!important}.pl-q{top:96px!important}.pl-name{top:164px!important}.pen{top:390px!important}.plate img{transform:translateX(-46px)}` });
+  // The hero as a visitor meets it: the question, the line, and the giant logo that hangs from it. Without the menu, and standing still.
+  await page.addStyleTag({ content: '.top nav{display:none!important}.pen::after{animation:none!important}' });
   await page.waitForTimeout(1800);
   await page.screenshot({ path: out, type: 'jpeg', quality: 86 }); await told(out);
 }

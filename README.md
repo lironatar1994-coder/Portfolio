@@ -2,7 +2,7 @@
 
 The studio site at https://lawebs.co.il. Hebrew, RTL, static, no framework and no external requests.
 
-The homepage sells by doing. The hero is a website whose headline is not written yet. A visitor writes the business name into it, then the field, and it becomes their site while they write. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
+The homepage sells by doing. The hero is one question and the giant logo, written with one rope that begins as the line to write on. A visitor writes the business name and the field, and the rope leaves the letters and weaves their site. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
 
 This folder (`Work\LAWEBS`) and `Work\Portfolio` are two checkouts of the same GitHub repository. Work here; pull before working in the other one.
 
@@ -28,7 +28,9 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | What is said about each project | `src/home/work.mjs` (every claim was checked; keep it that way) |
 | The instant sites, one file per field | `src/home/sites/`, shared shell in `site-core.js` and `site-core.css` |
 | Five more designs that fit every field | `src/home/looks.js` |
-| The two questions written on a site, and its animations | `src/home/blank.js`; the covers, their type and colours in `plates.js` |
+| The two questions, what is written in them, and the letters that travel | `src/home/blank.js`; type and colours of a field before its site is there in `plates.js` |
+| The giant logo: its shape, and the still picture in the page | `src/home/logo.js` |
+| The rope on the same points, its colours, and the weaving of the site | `src/home/rope.js` (WebGL; without it the still logo stays and the site rises with the thread on its edge) |
 | The wall of sites and the silk, on large screens after the answers | `src/home/hall.js`, `src/home/silk.js` |
 | The trades the search knows, and their fields | `src/home/trades.js` |
 | Trades with a site of their own: words, prices, colours, the page itself | `src/home/trade-data.js`, `src/home/trade-sites.js`, made by `scripts/trade-pics.py` ([how](scripts/trade-pictures.md)), listed in `docs/trades.md` |

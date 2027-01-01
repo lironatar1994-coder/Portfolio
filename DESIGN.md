@@ -6,7 +6,7 @@ Replaces the white cloth and blue thread of December 2026 (in the git history). 
 
 A dark stage and one scarlet thread: **חוט השני**, shani, the Hebrew idiom for the line that runs through everything. The page follows it from top to bottom:
 
-1. **The website is the form.** One large, quiet website fills the screen, and its headline is not written yet. A scarlet thread is the line to write on, and its end stands up as the caret. First only "מה שם העסק?". The name is tried on by a few websites and becomes this one's sign. Then only "מה התחום?", written by the visitor, while the site turns into that field. Then it is theirs: whole designs pass one over another, scrolling shows the next, and only a press goes in.
+1. **The logo makes the site.** Where the small logo usually stands there is one question, "מה שם העסק שלכם?", and under it a line to write on. The line is a thread. It runs to the edge of the screen, turns down, and becomes one rope that writes LA webs, giant: LA in bone and webs in scarlet, as in the logo. Every key pulls on it. When the trade is known the rope takes its colour, and when it is chosen the rope leaves the letters and weaves the visitor's real site, band after band, along the site's own lines. Its end becomes the caret once more and is gone. Somebody who only scrolls sees it weave a sample business, and then others.
 2. **The journey.** The scroll pulls one thread through a dark world. Each rest is one capability, said very large, with one thing happening at scale: your own bot, messages, emails, reminders, payments, a report every morning, and two real systems of the studio, Desk and Server Monitor, with made-up data. No little stories about moving a diary entry.
 3. **More to want:** an ad, sales, a CRM, anything.
 4. **Real work:** the newest sites first, their whole hero, in motion.
@@ -21,10 +21,11 @@ An Israeli business owner about to spend thousands of shekels, **usually on a ph
 - **Never crowded.** The owner's word about the first version of the hero was "crowded, crowded, crowded". One thing at a time: one question, one picture, one way on. About five elements on the phone's first screen. Remove before adding.
 - The field is written, not picked from tags. The search (`trades.js`) suggests while typing. When the name already says it, the answer is written and selected, so Enter keeps it and the first key replaces it.
 - **A trade has a site of its own.** One picture made for it, without a word in it; the name, line, prices and button are live text over its empty wall or on its blank sign. No two neighbours share a typeface, a colour or a layout. The bar is a site of the year: a picture that is only correct is made again.
-- Between the answer and the site there is one short moment: the name returns to its line, "בונים את האתר של" stands above it, and the thread is drawn under it while the pictures arrive.
-- The promise (החזון שלכם כבר כאן) stands over the site and steps aside while somebody writes.
+- The logo has to become the site. It never fades out while something else appears. The moment takes about two and a half seconds and ends on the real, working site; if the pictures are late the cloth waits for them, 4.5 seconds at most.
+- The rope is one clean colour at a time. Two contrasting strands look like hazard tape.
+- The promise (החזון שלכם כבר כאן) stands quietly at the foot of the first screen, steps aside while somebody writes, and stands large over the site when it has come true.
 - On a phone the keyboard covers the lower half: question, text and suggestions stay in the top 380 pixels.
-- The first picture is the garage with the red car: black and red, and no blue.
+- The first screen has no photograph. The logo is the picture, and it is in the page itself, so it is there in the first frame.
 - On the hero there is one thing to do: answer the question. No WhatsApp button and no sound button until it has passed.
 - No price on the homepage and no list of questions (removed at the owner's request). The paid landing pages keep theirs.
 - Automations are the offer, and a bot is one of them, never the whole story.

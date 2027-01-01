@@ -163,17 +163,34 @@ test('every field builds a site that stays inside its frame at every width', asy
   }
 });
 
-test('scrolling the hero shows another site each time and stays there, also for somebody who never writes', async ({ page }) => {
-  await open(page, '/');
-  const cover = () => page.locator('.plate').last().getAttribute('data-field'), seen = new Set([await cover()]);
-  for (const step of [.5, .9, 1.25]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(1500);
-    seen.add(await cover());
-    await expect(page.locator('#hero-title')).toBeInViewport();
-    await asked(page, 1);
+test('the first screen is the question and the giant logo, before any script; somebody who only scrolls sees it weave a sample, then others', async ({ page }) => {
+  const problems = watch(page);
+  let go; const wait = new Promise(done => { go = done; });
+  await page.route('**/home.js', async route => { await wait; await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.logo svg:visible')).toBeInViewport({ ratio: .9 });
+  await expect(page.locator('.pl-q1')).toHaveText('מה שם העסק שלכם?');
+  await expect(page.locator('#top-bar .mark')).toBeHidden();
+  const still = await page.locator('.logo svg:visible').boundingBox(); go(); await whole(page); await page.waitForTimeout(700);
+  const live = await page.locator('.logo').boundingBox(); for (const side of ['x', 'y', 'width']) expect(Math.abs(live[side] - still[side])).toBeLessThan(2);
+
+  const names = new Set();
+  for (const step of [.45, .85, 1.2]) {
+    await page.evaluate(v => scrollTo(0, innerHeight * v), step);
+    await asked(page, 3); await page.waitForTimeout(step < .5 ? 2600 : 1100);
+    names.add(await mine(page).locator('h2').first().textContent());
   }
-  expect(seen.size).toBeGreaterThan(2);
-  await expect(page.locator('#top-bar .btn')).toBeHidden();                       // nothing competes with the question
+  expect(names.size).toBe(3);
+  await expect(page.locator('#biz')).toHaveValue('');
+  await expect(page.locator('#top-bar .mark')).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0)); await asked(page, 1);
+  await expect(page.locator('.pl-name')).toHaveText('כתבו כאן');
+  await page.evaluate(() => scrollTo(0, innerHeight * .45)); await asked(page, 3); await page.waitForTimeout(2600);
+  await page.getByRole('button', { name: 'עכשיו עם השם שלכם' }).click(); await asked(page, 1);
+  await expect(page.locator('#biz')).toBeFocused();
+  await answer(page, 'ברבר גלעד'); await page.waitForTimeout(1500);
+  await expect(mine(page)).toHaveClass(/s-trade/);                                                // their first design, not one from the middle of the road
+  expect(problems).toEqual([]);
 });
 
 test('the name, then the field in their own words, and then the scroll shows only designs of theirs', async ({ page }) => {
@@ -239,10 +256,23 @@ test('the name alone is enough to know the trade, and the thread is drawn while 
   await expect(page.locator('#trade')).toHaveValue('סושי'); await page.waitForTimeout(900);
   await page.keyboard.press('Enter');
   await expect(page.locator('.is-making .mk-line')).toBeAttached();
-  await expect(page.getByText('בונים את האתר של')).toBeVisible();
+  await expect(page.getByText('בונים את האתר של', { exact: true })).toBeVisible();
   await asked(page, 3);
   await expect(page.locator('.mk-line')).toHaveCount(0);
   await expect(page.locator('.frame > .site')).toHaveClass(/s-trade/);
+});
+
+test('another name, pressed early or after a shared link: the logo is written again and the rope weaves again', async ({ page }) => {
+  test.setTimeout(60_000);
+  const made = async () => { await answer(page, 'ברק שיפוצים'); await expect(mine(page).locator('h2').first()).toContainText('ברק'); };
+  const ready = async () => { await asked(page, 1); await page.waitForTimeout(500); await expect(page.locator('.rope')).toHaveCSS('visibility', 'visible'); await expect(page.locator('.rope')).toHaveCSS('opacity', '1'); await expect(page.locator('.theatre')).not.toHaveClass(/is-making/); await expect(page.locator('#biz')).toBeFocused(); };
+  await open(page, '/');
+  await answer(page, 'פיצה רומא'); await page.waitForTimeout(500);                                // the rope is still on its way out
+  await page.getByRole('button', { name: 'שם אחר' }).first().click({ force: true }); await ready(); await made();
+  await page.goto('/#b=' + encodeURIComponent('פיצה נאפולי') + '&f=pizza'); await page.reload(); await whole(page); await asked(page, 3);
+  await page.getByRole('button', { name: 'שם אחר' }).first().click(); await ready(); await made();
+  await page.getByRole('button', { name: 'שם אחר' }).first().click({ force: true }); await page.locator('#biz').fill('');
+  expect(page.url()).not.toContain('#b=');
 });
 
 test('the promise stands over the site, steps aside for the writing, and a shared link opens clean and sharp', async ({ page }) => {

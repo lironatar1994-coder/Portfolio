@@ -101,6 +101,11 @@ ${[['Karantina', 'sites/karantina-700', 700], ['Suez One', 'sites/suez-one-400',
   .s-trade.has-sign h2{text-align:center}
   .s-trade.has-sign .tr-line{display:none}
 }
+@container site (min-width:701px) and (max-height:430px){
+  .s-trade>*{--h:34cqh}
+  .s-trade .tr-name{top:7cqh;gap:1cqh}
+  .s-trade :is(.tr-items,.tr-first){display:none}
+}
 @container site (max-width:700px) and (max-height:520px){
   .s-trade .tr-items,.s-trade .tr-first{display:none!important}
 }`;
@@ -120,7 +125,7 @@ export function addTrades(fields) {
     };
     ads[t.id] = { lines: t.ad.map(l => `${l}.`), go: t.go, bg: t.wall, fg: onWall, pics: items.map(x => x.img), sold: ads[t.base].sold, sales: items.some(x => x.price) ? items.filter(x => x.price).map(x => [x.name, x.price]) : ads[t.base].sales };
     words[t.id] = words[t.base];
-    PLATES[t.id] = { top: t.wall, ink: onWall, font: [`'${t.font}'`, weight], at: '50% 0', say: t.label, art: s ? 'sign' : 'wall' };
+    PLATES[t.id] = { top: t.wall, ink: onWall, font: [`'${t.font}'`, weight], go: t.go1, say: t.label };
   });
   return fields;
 }
