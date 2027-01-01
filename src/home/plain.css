@@ -1,5 +1,5 @@
 /* Without scripts: no show, everything readable. */
 .act{height:auto}.theatre{position:static;height:auto}.silk,.hall,.glow,.dive,.anew,.steps,.frame,.tools,.show,.board,.cord,.label{display:none}
-.opening{position:static;padding:120px var(--gut) 60px;background:var(--night)}.opening h1{position:static;height:auto;font:700 clamp(38px,9vw,90px)/1.02 var(--head);color:var(--bone)}
+.opening{position:static;padding:120px var(--gut) 60px;background:var(--night)}.opening h1{position:static}.h-big,.h-what{position:static;display:block;height:auto;white-space:normal}.h-big{font-size:clamp(38px,9vw,90px);line-height:1.02;margin-bottom:12px}
 .film{--in:101%}.panel[hidden]{display:block!important}.reel-tabs,.film-toggle{display:none}.reel{grid-template-columns:1fr}.reel-panels{display:grid;gap:60px}.wall,.wall-stage{height:auto;position:static}.scene{position:relative;visibility:visible;-webkit-mask:none;mask:none;min-height:80vh}
 .panel-name{position:static;width:auto;height:auto;clip-path:none;font:700 32px/1.1 var(--head)}

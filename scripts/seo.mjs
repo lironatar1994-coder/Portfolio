@@ -6,7 +6,7 @@ import { studio } from '../src/projects.mjs';
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const json = x => JSON.stringify(x).replaceAll('<', '\\u003c');
 const absolute = (path, origin) => new URL(path, origin).href;
-export const shareImage = '/images/la-webs-share-shani-20270101.jpg';
+export const shareImage = '/images/la-webs-share-shani-vision.jpg';
 
 export const texts = {
   cloth: ["הבד של כולם: העסקים שנארגו באתר | LA webs", "בד אחד גדול, ובו נארגים שמות של עסקים שביקרו באתר של LA webs. כתבו את השם שלכם, והוא ייארג לתוכו."],

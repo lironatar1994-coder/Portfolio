@@ -70,7 +70,7 @@ export function startStage({ fields, still }) {
     if (key === mounted) return;
     if (opened > .9 && !mounted.startsWith(`${design}|`)) ribbons();
     mounted = key;
-    site.set({ field, name: shownName(), look, tone, light: opened < .02 });
+    site.set({ field, name: shownName(), look, tone, light: opened < .02 && ask < 3 });
     owner.set({ field: fields[field], name: shownName() });
     $('.tools-count', tools).textContent = `${look + 1}/${looks.length}`; $('.tools-look', tools).textContent = looks[look].label;
     tools.dataset.look = look;
@@ -255,6 +255,9 @@ export function startStage({ fields, still }) {
     clearTimeout(soon); soon = setTimeout(() => { mount(); wall(); cover('drop', 820); }, 60);
     if (name.length > before) tell('key', { i: name.length - 1, n: name.length });
   });
+  // While something is being written the promise steps aside and the site moves up, above the keyboard.
+  const aside = () => { theatre.classList.toggle('is-writing', writing()); aimCard(); };
+  for (const el of [input, trade]) { el.addEventListener('focus', aside); el.addEventListener('blur', () => setTimeout(aside, 60)); }
   for (const el of [input, trade]) { el.addEventListener('focus', () => caret(el)); el.addEventListener('blur', () => { pen.style.opacity = ''; }); }
   input.addEventListener('focus', () => { learn(); if (blank) demos.slice(0, 4).forEach(([id]) => blank.prepare(id)); }, { once: true });
   form.addEventListener('submit', event => {
@@ -328,7 +331,9 @@ export function startStage({ fields, still }) {
   let card = { x: 0, y: 0, k: .9 }, goal = { ...card };
   function aimCard() {
     if (!W) return;
-    const h = S - 64, top = small ? 56 : 92, foot = small ? 46 : ask < 3 ? 36 : 66;
+    // the promise above the site takes a line, except while they write
+    const line = ask === 2 || (ask === 1 && writing()) ? 0 : small ? 56 : 68;
+    const h = S - 64, top = (small ? 56 : 92) + line, foot = small ? 46 : ask < 3 ? 36 : 66;
     const k = small ? (ask < 3 ? (W - 24) / W : Math.min((W - 24) / W, (S - top - foot) / h)) : Math.min((S - top - foot) / h, ask < 3 ? .86 : .62);
     goal = { k, x: (W - W * k) / 2, y: small ? top : top + Math.max(0, (S - top - foot - h * k) / 2) };
     for (const [key, v] of [['x', goal.x], ['y', goal.y], ['w', W * k], ['h', h * k]]) opening.style.setProperty(`--card-${key}`, `${v}px`);
@@ -416,7 +421,7 @@ export function startStage({ fields, still }) {
   if (wideScreen) requestAnimationFrame(() => setTimeout(() => { silk = createSilk($('.silk-back'), $('.silk-front')); }, 60));
   document.fonts.load("400 80px 'Secular One'", 'אבג').catch(() => {}).then(measure);
   // The words and the first site come before everything else; the others are made ready in the quiet after them.
-  const later = () => (window.requestIdleCallback || setTimeout)(async () => { if (ask === 3) hall?.fill(biz()); setInterval(nextDemo, 4600); learn(); for (const [id] of demos.slice(1, 4)) await blank.prepare(id); }, { timeout: 900 });
+  const later = () => (window.requestIdleCallback || setTimeout)(async () => { if (ask === 3) { site.refine(); hall?.fill(biz()); } setInterval(nextDemo, 4600); learn(); for (const [id] of demos.slice(1, 4)) await blank.prepare(id); }, { timeout: 900 });
   document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
   function api() { return { get name() { return name; }, get shown() { return shownName(); }, get field() { return fields[field]; }, get design() { return { look, tone }; }, onChange(fn) { listeners.add(fn); fn({ name, shown: shownName(), field, typed, look, tone, kind }); }, take: order => site.take(order), onApprove(fn) { approved.add(fn); }, onDemo(fn) { arrived.add(fn); if (atDemo) fn({ shown: shownName(), field, look, tone }); }, toStart: () => picked ? (scrollTo(0, place(.9)), back()) : glide(0, 1200, () => ask === 3 || (ask === 1 ? input : trade).focus({ preventScroll: true })) }; }
   return api();

@@ -218,6 +218,19 @@ test('Enter keeps the field that was written for them, and a new name is a new b
   expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('מאפיית תמר');
 });
 
+test('the promise stands over the site, steps aside for the writing, and a shared link opens clean and sharp', async ({ page }) => {
+  await open(page, '/');
+  const promise = page.getByText('החזון שלכם כבר כאן.');
+  await expect(promise).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('בניית אתרים ומערכות לעסקים');
+  await page.locator('#biz').click();
+  await expect(promise).toHaveCSS('opacity', '0');
+  await page.goto('/#b=' + encodeURIComponent('הקרמיקה של דנה') + '&f=shop&d=2-1'); await page.reload();
+  await expect(promise).toHaveCSS('opacity', '1');
+  await expect(page.locator('.frame .next')).toBeHidden();                                        // it once stayed there, on the photograph
+  await expect.poll(() => page.locator('.frame .site img[src*="shop-hero"]').first().evaluate(i => i.src.includes('-800') && !i.srcset)).toBe(false);
+});
+
 test('a slow connection: the question stands in its place from the start, and a name typed early is kept', async ({ page }) => {
   let go; const wait = new Promise(done => { go = done; });
   await page.route('**/home.js', async route => { await wait; await route.continue(); });
@@ -228,6 +241,7 @@ test('a slow connection: the question stands in its place from the start, and a 
   await page.locator('#biz').fill('ברק שיפוצים'); await page.keyboard.press('Enter');
   expect(page.url()).not.toContain('biz=');
   go(); await page.waitForTimeout(1500);
+  await page.locator('#biz').blur(); await page.waitForTimeout(1200);                             // while it is written in, the site stands higher
   const after = await page.locator('.frame').boundingBox();
   for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(after[side] - before[side])).toBeLessThan(3);
   await expect(page.locator('.plate .pl-name').last()).toContainText('ברק שיפוצים');

@@ -60,11 +60,11 @@ ${[...first, 'blank.js', 'plates.js'].map(f => `<link rel="modulepreload" fetchp
         <i class="pen" aria-hidden="true"></i>
         <button class="next" type="submit" aria-label="להמשיך">${i.fore}</button>
       </form></div>
-    <i class="edge" aria-hidden="true"></i></div><script>{const f=document.currentScript.previousElementSibling,d=document.documentElement,W=d.clientWidth,S=innerHeight,h=S-64,s=W<900,k=s?(W-24)/W:Math.min((S-128)/h,.86),y=s?56:92+Math.max(0,(S-128-h*k)/2);if(!d.classList.contains('still'))f.style.cssText='width:'+W+'px;height:'+h+'px;transform:translate('+(W-W*k)/2+'px,'+y+'px) scale('+k+');--r:'+(s?24:18)/k+'px'}</script>
+    <i class="edge" aria-hidden="true"></i></div><script>{const f=document.currentScript.previousElementSibling,d=document.documentElement,W=d.clientWidth,S=innerHeight,h=S-64,s=W<900,k=s?(W-24)/W:Math.min((S-196)/h,.86),y=s?112:160+Math.max(0,(S-196-h*k)/2);if(!d.classList.contains('still'))f.style.cssText='width:'+W+'px;height:'+h+'px;transform:translate('+(W-W*k)/2+'px,'+y+'px) scale('+k+');--r:'+(s?24:18)/k+'px'}</script>
   <div class="hall" aria-hidden="true"></div>
   <canvas class="silk silk-front" aria-hidden="true"></canvas>
   <div class="opening">
-    <h1 id="hero-title">בניית אתרים ומערכות לעסקים</h1>
+    <h1 id="hero-title"><span class="h-big">החזון שלכם כבר כאן.</span> <span class="h-what">בניית אתרים ומערכות לעסקים</span></h1>
     <button type="button" class="anew">שם אחר</button>
     <button type="button" class="dive" aria-label="להיכנס לאתר"></button>
     <p class="steps"><span>גוללים לעיצוב הבא</span><b aria-hidden="true">${'<i></i>'.repeat(6)}</b></p>
