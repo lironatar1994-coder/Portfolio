@@ -53,7 +53,7 @@ Every other colour belongs to a client's site, an instant site, or a scene dress
 
 ## The maker
 
-Each of the 12 fields has six designs: its own (`sites/<id>.js`, each as if by a different designer) and five that fit any field in three colourings (`looks.js`). A design is one screen, sized with container units, good from 1440 down to 340, for names of 2 to 28 characters. A container query cannot style the container itself: put grids and padding on an inner element.
+Every business gets one site, the best there is for its trade. Six designs to scroll through were confusing and weaker (the owner, 1 January 2027: "I do not understand why I see five designs here, and it looks bad"). The level to reach is the gel nail studio (`nails`): a whole hero designed first as one idea by Codex, then rebuilt live. Its photograph has no text in it, the name is real type as wide as the screen, and the subject, cut out of the same photograph, passes in front of the letters and covers a third of their height (`s-editorial` in `trade-sites.js`, `over` in the trade's data). A design is one screen, sized with container units, good from 1440 down to 340, for names of 2 to 28 characters. A container query cannot style the container itself: put grids and padding on an inner element.
 
 ## Motion
 

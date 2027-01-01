@@ -1,18 +1,14 @@
 // The hall: a curved wall of live websites around the one in the middle. Every card is a real page (site-core.js), not a
-// picture, so a name typed below runs across all of them, each in its own design. The wall drifts by itself; pressing a
-// card chooses it. Nothing here is announced to screen readers: the same choices are in the form and in the tools bar.
-import { dressSite, renameSite, wearAll } from './site-core.js';
-import { looks, TONES } from './looks.js';
+// picture, each of another business with a name of its own, so the one in the middle stands among the best of the studio. The wall
+// drifts by itself; pressing a card chooses it. Nothing here is announced to screen readers: the same choices are in the form.
+import { dressSite, wearAll } from './site-core.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const out = t => 1 - (1 - t) ** 4;
 
-// Before anyone types: one of everything. [field, design, colouring]
-const MIXED = [['auto'], ['beauty'], ['shop', 1, 1], ['stay'], ['law'], ['events', 5, 2], ['estate'], ['fit'], ['food', 4, 1], ['service'], ['clinic'], ['build', 3, 0], ['events'], ['shop']];
-const MIXED_SMALL = [['auto'], ['shop', 1, 1], ['stay'], ['events', 5, 2], ['beauty'], ['fit']];
-/** Every other design of one field, the most different ones first. */
-const own = field => [[field, 1, 0], [field, 4, 2], [field, 2, 0], [field, 5, 1], [field, 3, 0], [field, 1, 1], [field, 4, 0], [field, 5, 0], [field, 2, 1], [field, 3, 2], [field, 4, 1], [field, 1, 2], [field, 5, 2], [field, 3, 1]];
+// The trades with the strongest pictures, neighbours in different colours.
+const WALL = ['hair', 'electrician', 'moving', 'sushi', 'dentist', 'bridal', 'carwash', 'vet', 'band', 'cleaning', 'pizza', 'gym', 'icecream', 'renovation', 'barber', 'yoga', 'painter'], PLAIN = ['auto', 'beauty', 'shop', 'stay', 'law', 'events', 'estate', 'fit', 'food', 'service', 'clinic', 'build'];
 
 export function createHall(root, { fields, onPick }) {
   let small = innerWidth < 900, cards = [], shown = '', phase = 0, last = 0, px = 0, py = 0, tx = 0, ty = 0, box = { x: 0, y: 0, w: 1, h: 1 }, W = 1, H = 1, scale = .3;
@@ -23,44 +19,34 @@ export function createHall(root, { fields, onPick }) {
     el.className = 'hc'; inner.className = 'hc-in'; inner.inert = true; site.className = 'site'; inner.append(site); el.append(inner); root.append(el);
     const rows = small ? 1 : 2, row = k % rows, col = Math.floor(k / rows), per = count / rows;
     const card = { el, inner, site, row, at: (col + (row ? .5 : 0)) / per * 2 - 1, born: 0, key: '', timer: 0, spec: null, name: '' };
-    el.addEventListener('click', () => { if (card.spec) onPick({ field: card.spec[0], look: card.spec[1] || 0, tone: card.spec[2] || 0 }); });
+    el.addEventListener('click', () => { if (card.spec) onPick({ field: card.spec }); });
     return card;
   }
-  function put(card, spec, name) {
-    card.spec = spec; card.name = name || fields[spec[0]].demo;
-    dressSite(card.site, fields[spec[0]], { name: card.name, look: spec[1] || 0, tone: spec[2] || 0, small: true });
-  }
+  function put(card, spec) { card.spec = spec; dressSite(card.site, fields[spec], { name: fields[spec].demo, small: true }); }
   /** Hang the first cards one by one, in the gaps between frames, so the page never stops answering. */
   function fill(biz) {
-    const list = small ? MIXED_SMALL : MIXED; let k = 0;
+    const count = small ? 6 : 14; let k = 0;
     const next = () => {
-      if (k >= list.length) return;
-      const card = make(k, list.length), spec = specFor(k); cards.push(card);
-      put(card, spec, now.name); card.born = performance.now() + 60; k++;
+      if (k >= count) return;
+      const card = make(k, count), spec = specFor(k); cards.push(card);
+      put(card, spec); card.born = performance.now() + 60; k++;
       setTimeout(() => (window.requestIdleCallback || setTimeout)(next, { timeout: 200 }), small ? 90 : 30);
     };
-    now = biz; wearAll(fields, list.map((_, n) => specFor(n))); setTimeout(next, 60);
+    now = biz; wearAll(fields, Array.from({ length: count }, (_, n) => specFor(n))); setTimeout(next, 60);
   }
   let now = { name: '', field: '', known: false };
-  const specFor = k => { const list = now.known ? own(now.field) : small ? MIXED_SMALL : MIXED; return list[k % list.length]; };
+  const specFor = k => { const own = WALL.filter(id => fields[id] && id !== now.field), list = own.length > 5 ? own : PLAIN.filter(id => id !== now.field); return list[k % list.length]; };
 
-  /** The visitor's name and field. A new name runs outward from the middle; a new field turns the cards over. */
+  /** The site in the middle is never on the wall as well: the cards that change turn over. */
   function dress(biz) {
-    const key = `${biz.known ? biz.field : ''}|${biz.name}`;
-    if (key === shown) return;
-    shown = key; now = biz;
+    if (biz.field === shown) return;
+    shown = biz.field; now = biz;
     cards.forEach((card, k) => {
-      clearTimeout(card.timer);
-      const spec = specFor(k), turn = `${spec}` !== `${card.spec}`, far = Math.abs(card.at) * (turn ? 520 : 260) + card.row * 60;
+      clearTimeout(card.timer); const spec = specFor(k); if (spec === card.spec) return;
       card.timer = setTimeout(() => {
-        if (turn) {
-          put(card, spec, now.name);
-          card.inner.animate([{ transform: `scale(var(--k)) rotateY(${card.at < 0 ? -92 : 92}deg)`, opacity: .2 }, { transform: 'scale(var(--k))', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.2,.9,.25,1)' });
-        } else {
-          const next = now.name || fields[card.spec[0]].demo;
-          if (next !== card.name) { if (card.spec[1] && renameSite(card.site, card.name, next)) card.name = next; else put(card, card.spec, now.name); }
-        }
-      }, far);
+        put(card, spec);
+        card.inner.animate([{ transform: `scale(var(--k)) rotateY(${card.at < 0 ? -92 : 92}deg)`, opacity: .2 }, { transform: 'scale(var(--k))', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.2,.9,.25,1)' });
+      }, Math.abs(card.at) * 520 + card.row * 60);
     });
   }
 
@@ -95,4 +81,3 @@ export function createHall(root, { fields, onPick }) {
   }
   return { fill, dress, measure, pointer, render, get filled() { return cards.length > 0; } };
 }
-export const DESIGNS = looks.length, tones = TONES;

@@ -18,7 +18,7 @@ export function createBlank(root, { fields, frame }) {
   const ready = new Map();
   function prepare(next) {
     if (!ready.has(next)) {
-      wearAll(fields, [[next]]); const [family, weight] = PLATES[next].font;
+      wearAll(fields, [next]); const [family, weight] = PLATES[next].font;
       ready.set(next, document.fonts.load(`${weight} 80px ${family}`, 'אבג').catch(() => {}).then(() => { if (next === id) write({}); }));
     }
     return ready.get(next);

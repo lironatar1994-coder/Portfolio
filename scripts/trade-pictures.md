@@ -18,3 +18,12 @@ result and made up to three before choosing. Every chosen picture was then looke
 Put its words in `trades.json`, its pictures in `all/`, `wide/` and `four/` as `<id>.png`, and run
 `python scripts/trade-pics.py <folder>`. It makes every size, measures the wall, the sign and the contrast, and writes
 `src/home/trade-data.js`. Then open `/#b=<name>&f=<id>` on a phone and on a desktop and look.
+
+## The next level: a whole hero first
+
+Made for the gel nail studio, and the way to make the next ones.
+
+1. Codex (GPT-6.3-Astra, high effort) designs the **whole hero** of the site, words included, in a few different directions. The best one is chosen.
+2. With that design as the reference it makes the same photograph **without any text**, and then the same scene for a wide screen. Made-up people are white and modestly dressed; here only a hand and a silk sleeve.
+3. The subject is cut out of the clean photograph (`rembg`, birefnet) into `over/<id>-art.png` and `over/<id>-hero.png`. `trade-pics.py` draws its edge in by a hair and gives it a soft shadow.
+4. In the trade's data: `over: true` and `tag`. The page then puts the wall, the live name and the subject on top of one another.

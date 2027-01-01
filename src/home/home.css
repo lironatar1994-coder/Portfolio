@@ -75,6 +75,8 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 @font-face{font-family:'Secular One';src:url(/fonts/sites/secular-one-400.woff2) format('woff2');font-weight:400;font-display:swap}
 .act{height:416vh;height:416lvh;position:relative}
 .act.is-picked{height:676vh;height:676lvh}
+/* whoever has a site of their own goes straight into it */
+.act.is-picked.is-own{height:460vh;height:460lvh}
 .theatre{--dock:64px;position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;overflow:clip;background:var(--night)}
 /* behind the phone the stage turns scarlet */
 .theatre::before{content:'';position:absolute;z-index:0;inset:0;background:radial-gradient(120% 90% at 78% 12%,#ef2a25,#c91318 46%,#8d0a12);opacity:calc(var(--m,0)*1.4)}
@@ -212,7 +214,7 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .dive{position:absolute;left:var(--card-x);top:var(--card-y);width:var(--card-w);height:var(--card-h);border:0;border-radius:24px;background:none;pointer-events:auto}
 .dive:focus-visible{outline:4px solid var(--hot);outline-offset:4px}
 .steps{position:absolute;inset-inline:var(--axis);top:calc(var(--card-y) + var(--card-h));height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:16px}
-.steps b{display:flex;gap:5px}
+.steps b{display:flex;gap:5px}.steps.is-own b{display:none}.steps.is-own{justify-content:center}
 .steps i{width:9px;height:4px;border-radius:2px;background:rgb(255 244 239/.34);transition:background .3s,transform .4s var(--ease)}
 .steps i.is-on{background:#fff;transform:scaleY(1.8)}
 .theatre:not([data-ask='3']) :is(.anew,.steps,.dive){opacity:0;visibility:hidden;transition:none}
@@ -227,16 +229,6 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .tools select{margin-inline-start:12px}
 .tools select option{color:var(--ink);background:#fff}
 .tools :focus-visible{outline-color:#fff}
-.tools-design{display:flex;align-items:center;gap:6px}
-.tools-design p{display:flex;align-items:baseline;gap:7px;min-width:7.6em;justify-content:center}
-.tools-design b{margin:0}.tools-count{font-variant-numeric:tabular-nums;font-size:15px;color:var(--ash)}
-.tools-design button{display:inline-flex;align-items:center;gap:8px;padding:0 11px}
-.tools .tools-more{background:var(--dye);color:#fff;font-weight:700}.tools .tools-more:hover{background:var(--hot);color:#1a0506}
-.tools-tones{display:flex}
-.tools .tools-tones button{position:relative;width:44px;padding:0;background:none}
-.tools-tones button::before{content:'';position:absolute;inset:9px;border-radius:50%;background:linear-gradient(90deg,var(--c1,#d5191b) 50%,var(--c2,#fff4ef) 0)}
-.tools-tones [aria-pressed=true]::before{outline:2.5px solid #fff;outline-offset:3px}
-.tools[data-look='0'] .tools-tones{display:none}
 .tools-hint{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 
 /* the same site as a phone, and the owner's screen it talks to */
@@ -292,12 +284,9 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
   .top nav{display:none}
   .hall{display:none}
   .site.site-old{transition-duration:.7s}
-  .tools>p:not(.tools-hint),.tools-hint,.tools .tools-name{display:none}
+  .tools>p:not(.tools-hint),.tools-hint{display:none}
   .tools{padding:0 12px;gap:6px}
   .tools select{margin:0;flex:1;min-width:0;padding:0 8px}
-  .tools-design [data-step='-1']{display:none}
-  .tools-design p{min-width:0}.tools-design p b{display:none}
-  .tools .tools-tones button{width:34px}.tools-tones button::before{inset:12px 6px}
   .show{inset-inline:var(--gut);width:auto;top:max(20px,2.6vh)}
   .show h2{font-size:clamp(27px,7.9vw,38px)}
   .show p{font-size:16.5px;margin-top:6px;line-height:1.35}

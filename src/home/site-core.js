@@ -1,7 +1,6 @@
 // The instant site: one screen of a finished website for the visitor's own business, with an ordering flow that works.
 // Each field (bakery, law office, ...) lives in ./sites/<id>.js and supplies its design, its words and its flow.
 // Everything stays in the browser: nothing typed or chosen here is sent anywhere.
-import { lookHtml, lookClass, lookVars, lookCss } from './looks.js';
 
 export const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const shekel = n => `${Number(n).toLocaleString('he-IL')} ₪`;
@@ -20,7 +19,7 @@ export const icon = {
 /** Lengths a design can size its type with: --len (all characters) and --word (the longest word). */
 export function nameVars(name) {
   const words = name.split(/\s+/);
-  return `--len:${Math.max(4, name.length)};--word:${Math.max(3, ...words.map(w => w.length))}`;
+  return `--len:${Math.max(3, name.length)};--word:${Math.max(3, ...words.map(w => w.length))}`;
 }
 
 const days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -45,21 +44,21 @@ function hang(list) {
   if (!fresh.length) return;
   const style = document.createElement('style'); style.textContent = fresh.map(([, css]) => css()).join('\n'); document.head.append(style);
 }
-/** The styles of several designs in one go: the page is restyled once, not once for each. specs: [field, look] */
-export const wearAll = (fields, specs) => hang(specs.map(([id, look]) => look ? [`look-${look}`, () => lookCss(look)] : [fields[id].wear || id, () => fields[id].css]));
+/** The styles of several fields in one go: the page is restyled once, not once for each. */
+export const wearAll = (fields, ids) => hang(ids.map(id => [fields[id].wear || id, () => fields[id].css]));
 /**
- * Draw one design of a field into `root`: look 0 is the field's own, 1 to 5 are looks.js. Pictures that are already
+ * Draw the site of a field into `root`. Pictures that are already
  * there stay the same elements, so a name can change on every key without a flicker.
  * small: only small pictures, for good. light: small ones until refineSite() is called.
  */
-export function dressSite(root, f, { name, look = 0, tone = 0, small = false, light = false, after = '' }) {
-  look ? wear(`look-${look}`, () => lookCss(look)) : wear(f.wear || f.id, () => f.css);
-  let html = look ? lookHtml(look, tone, f, name) : f.html({ name: esc(name), esc, shekel, icon, f });
+export function dressSite(root, f, { name, small = false, light = false, after = '' }) {
+  wear(f.wear || f.id, () => f.css);
+  let html = f.html({ name: esc(name), esc, shekel, icon, f });
   if (small) html = html.replace(/-(hero|art)(?:-800)?\.webp/g, '-$1-480.webp').replace(/ srcset="[^"]*"/g, '').replace(/(-items-\d)\.webp/g, `$1${SMALL.items}`).replace(/ id="[^"]*"/g, '');
   else if (light) html = html.replace(/src="([^"]+-(?:hero|art))\.webp" srcset=/g, 'src="$1-800.webp" data-srcset=').replace(/src="([^"]+-items-\d)\.webp"/g, `src="$1${SMALL.items}" data-src="$1.webp"`);
   const kept = [...root.querySelectorAll('img')], same = (a, b) => a.className === b.className && a.getAttribute('src') === b.getAttribute('src') && a.getAttribute('style') === b.getAttribute('style');
-  root.className = look ? lookClass(look, tone) : `site ${f.cls || `s-${f.id}`}`;
-  root.style.cssText = nameVars(name) + (look ? lookVars(f) : f.vars || '');
+  root.className = `site ${f.cls || `s-${f.id}`}`;
+  root.style.cssText = nameVars(name) + (f.vars || '');
   root.innerHTML = html + after;
   for (const img of root.querySelectorAll('img')) { const n = kept.findIndex(k => same(k, img)); if (n >= 0) img.replaceWith(kept.splice(n, 1)[0]); }
 }
@@ -68,28 +67,20 @@ export function refineSite(root) {
   for (const img of root.querySelectorAll('[data-srcset]')) { img.srcset = img.dataset.srcset; delete img.dataset.srcset; }
   for (const img of root.querySelectorAll('[data-src]')) { img.src = img.dataset.src; delete img.dataset.src; }
 }
-/** Change only the name, in place. Returns false when the design does not carry it as plain text. */
-export function renameSite(root, from, to) {
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let hit = false, node;
-  while ((node = walk.nextNode())) if (node.data.includes(from)) { node.data = node.data.replaceAll(from, to); hit = true; }
-  if (hit) for (const pair of nameVars(to).split(';')) { const [key, value] = pair.split(':'); root.style.setProperty(key, value); }
-  return hit;
-}
-
 /**
  * Mount a site into `root`. Returns { set, open, confirm, field, name }.
  * onOrder(order) fires when the visitor finishes the flow: { id, field, name, lines, when, total, title }.
  */
 export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} } = {}) {
-  let field = null, name = '', look = 0, tone = 0, light = false, step = '', picked = new Map(), when = '', lastFocus = null, current = null, serial = 0;
+  let field = null, name = '', light = false, step = '', picked = new Map(), when = '', lastFocus = null, current = null, serial = 0;
   root.classList.add('site');
 
   function set(next) {
     const f = fields[next.field] || field;
     name = (next.name ?? name) || f.demo;
-    look = next.look ?? look; tone = next.tone ?? tone; light = next.light ?? false;
+    light = next.light ?? false;
     field = f; step = ''; picked = new Map(); when = ''; current = null;
-    dressSite(root, f, { name, look, tone, light, after: '<div class="flow" hidden></div>' });
+    dressSite(root, f, { name, light, after: '<div class="flow" hidden></div>' });
   }
 
   const flowEl = () => root.querySelector('.flow');

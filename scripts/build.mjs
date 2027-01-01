@@ -63,7 +63,7 @@ export async function build() {
   }
 
   // What the first screen needs, so the browser asks for all of it at once instead of finding it file by file.
-  const first = ['home.js', 'stage.js', 'hall.js', 'silk.js', 'looks.js', 'site-core.js', 'ads.js', 'owner.js', 'tell.js', ...browser.filter(f => f.startsWith('sites/'))];
+  const first = ['home.js', 'stage.js', 'hall.js', 'silk.js', 'site-core.js', 'ads.js', 'owner.js', 'tell.js', ...browser.filter(f => f.startsWith('sites/'))];
 
   const write = async (path, html) => { const file = path.endsWith('.html') ? to(`.${path}`) : to(`.${path}`, 'index.html'); await mkdir(dirname(file), { recursive: true }); await writeFile(file, clean(html)); };
   const head = (title, description, options = {}) => describe({ title, description, origin, ...options });

@@ -2,7 +2,7 @@
 
 The studio site at https://lawebs.co.il. Hebrew, RTL, static, no framework and no external requests.
 
-The homepage sells by doing. The hero has two screens. First the giant logo, written with one rope, and what the studio does. Then the scroll bends the thread it hangs from into a line to write on, under one question. A visitor writes the business name and the field, and the rope leaves the letters and weaves their site. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
+The homepage sells by doing. The hero has two screens. First the giant logo, written with one rope, and what the studio does. Then the scroll bends the thread it hangs from into a line to write on, under one question. A visitor writes the business name and the field, and the rope leaves the letters and weaves their site. The scroll goes straight into it; it turns into a phone, can be ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
 
 This folder (`Work\LAWEBS`) and `Work\Portfolio` are two checkouts of the same GitHub repository. Work here; pull before working in the other one.
 
@@ -27,7 +27,6 @@ npm run test:browser # needs the dev server running, uses Microsoft Edge
 | Homepage text and structure | `src/home/page.mjs` |
 | What is said about each project | `src/home/work.mjs` (every claim was checked; keep it that way) |
 | The instant sites, one file per field | `src/home/sites/`, shared shell in `site-core.js` and `site-core.css` |
-| Five more designs that fit every field | `src/home/looks.js` |
 | The two questions, what is written in them, and the letters that travel | `src/home/blank.js`; type and colours of a field before its site is there in `plates.js` |
 | The giant logo: its shape, and the still picture in the page | `src/home/logo.js` |
 | The rope on the same points, its colours, and the weaving of the site | `src/home/rope.js` (WebGL; without it the still logo stays and the site rises with the thread on its edge) |

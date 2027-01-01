@@ -6,7 +6,7 @@ and where they came from to docs/trade-pictures.json. Trades whose pictures are 
 made is ever offered."""
 import json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 home = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); work = sys.argv[1]; gen = os.path.join(home, 'public', 'images', 'gen')
 read = lambda f: json.load(open(f, encoding='utf-8'))
 trades = read(os.path.join(work, 'trades.json')); base = {x['id']: x['field'] for x in read(os.path.join(work, 'list.json'))}
@@ -47,13 +47,20 @@ def calm(im, wall):
     busy = (sum(sum((a - b) ** 2 for a, b in zip(p, own)) for p in px) / len(px)) ** .5; return own if busy < 44 else wall
 def save(im, name, width, q):
     h = round(im.height * width / im.width); im.resize((width, h), Image.LANCZOS).save(os.path.join(gen, name), 'WEBP', quality=q, method=6)
+def over(i, kind, width):
+    """The subject cut out of its picture, to stand in front of the name: its edge drawn in by a hair, and the soft shadow it throws on the letters."""
+    cut = Image.open(os.path.join(work, 'over', f'{i}-{kind}.png')).convert('RGBA'); a = cut.getchannel('A').filter(ImageFilter.GaussianBlur(1.1)).point(lambda v: max(0, min(255, int((v - 118) * 2.1))))
+    cut.putalpha(a); out = Image.new('RGBA', cut.size); shade = Image.new('RGBA', cut.size, (38, 3, 4, 255)); soft = ImageChops.offset(a, 9, 15).filter(ImageFilter.GaussianBlur(11)).point(lambda v: int(v * .42)); shade.putalpha(soft); out.alpha_composite(shade); out.alpha_composite(cut)
+    h = round(out.height * width / out.width); out.resize((width, h), Image.LANCZOS).save(os.path.join(gen, f'{i}-{kind}-over.webp'), 'WEBP', quality=78, method=6, alpha_quality=88)
 def make(t):
     i = t['id']
     if not all(os.path.exists(pic(k, i)) for k in ('all', 'wide', 'four')): return None
     art, wide, four = (Image.open(pic(k, i)).convert('RGB') for k in ('all', 'wide', 'four'))
     if '--data' not in sys.argv:
-        for w, q, s in ((1024, 76, ''), (800, 70, '-800'), (480, 64, '-480')): save(art, f'{i}-art{s}.webp', w, q)
-        for w, q, s in ((1536, 74, ''), (800, 70, '-800'), (480, 64, '-480')): save(wide, f'{i}-hero{s}.webp', w, q)
+        fine = 14 if t.get('over') else 0                                  # a smooth wall needs more, or it shows in steps
+        for w, q, s in ((1024, 76 + fine, ''), (800, 70 + fine, '-800'), (480, 64, '-480')): save(art, f'{i}-art{s}.webp', w, q)
+        for w, q, s in ((1536, 74 + fine, ''), (800, 70 + fine, '-800'), (480, 64, '-480')): save(wide, f'{i}-hero{s}.webp', w, q)
+        if t.get('over'): over(i, 'art', 900); over(i, 'hero', 1400)
         W, H = four.size; x, y, e = W // 2, H // 2, 5                      # a few pixels off the cuts, in case they are not sharp
         for n, b in enumerate(((0, 0, x - e, y - e), (x + e, 0, W, y - e), (0, y + e, x - e, H), (x + e, y + e, W, H))):
             c = four.crop(b); m = min(c.size); c = c.crop(((c.width - m) // 2, (c.height - m) // 2, (c.width + m) // 2, (c.height + m) // 2)); save(c, f'{i}-items-{n + 1}.webp', 480, 74); save(c, f'{i}-items-{n + 1}-s.webp', 160, 64)
@@ -70,6 +77,7 @@ def make(t):
     # Over the plain wall of the other two places the ink may need help; then the lighter or darker of the two papers is used.
     if contrast(ink, wall) < 3.9: out['onWall'] = hexed(under(wall))
     if contrast(ink, side) < 3.9: out['onSide'] = hexed(under(side))
+    if t.get('over'): out['over'] = 1; out['tag'] = t['tag']
     if box: out['sign'] = box
     if i in MARKS: out['mark'] = mark(wide, MARKS[i])
     # A colour of its own that can be read on white paper

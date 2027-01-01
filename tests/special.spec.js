@@ -17,7 +17,7 @@ test('an order tapped on a scanned phone lands on the big screen, and the approv
   const made = page.waitForResponse(r => r.url().endsWith('/live/api/rooms') && r.request().method() === 'POST');
   await open(page, `/#b=${encodeURIComponent('נגריית דוד')}&f=build`);
   await page.waitForTimeout(400);
-  await page.evaluate(() => scrollTo(0, innerHeight * 5.36));
+  await page.evaluate(() => scrollTo(0, innerHeight * 3.2));
   const { id } = await (await made).json();
   await expect(page.locator('.scan svg')).toBeVisible();
 
@@ -55,7 +55,7 @@ test('the ad is kept as a real film of the business on the page', async ({ page 
   test.skip(info.project.name !== 'desktop', 'one film is enough');
   await open(page, `/#b=${encodeURIComponent('קפה תמר')}&f=food`);
   await page.waitForTimeout(400);
-  await page.evaluate(() => scrollTo(0, innerHeight * 4.21));
+  await page.evaluate(() => scrollTo(0, innerHeight * 2.05));
   await page.waitForTimeout(400);
   await page.evaluate(() => { const e = document.querySelector('.needs'); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * .2); });
   const saved = page.waitForEvent('download');

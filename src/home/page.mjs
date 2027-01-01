@@ -74,12 +74,10 @@ ${[...first, 'blank.js', 'plates.js', 'rope.js', 'logo.js'].map(f => `<link rel=
     <p class="h-big">החזון שלכם כבר כאן.</p>
     <button type="button" class="anew">שם אחר</button>
     <button type="button" class="dive" aria-label="להיכנס לאתר"></button>
-    <p class="steps"><span>גוללים לעיצוב הבא</span><b aria-hidden="true">${'<i></i>'.repeat(6)}</b></p>
+    <p class="steps"><span>גוללים פנימה, לאתר</span><b aria-hidden="true">${'<i></i>'.repeat(6)}</b></p>
   </div>
   <div class="tools"><p>סקיצה עבור <b data-biz>${esc(list[0].demo)}</b></p>
     <label class="sr" for="tools-field">תחום</label><select id="tools-field">${list.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}</select>
-    <div class="tools-design" role="group" aria-label="עיצוב"><button type="button" data-step="-1" aria-label="העיצוב הקודם">${i.prev}</button><p aria-live="polite"><b class="tools-look">מקורי</b> <span class="tools-count">1/6</span></p><button type="button" class="tools-more" data-step="1" aria-label="עיצוב אחר"><span class="at-desk">עיצוב אחר</span>${i.next}</button></div>
-    <div class="tools-tones" role="group" aria-label="צבעים">${[0, 1, 2].map(n => `<button type="button" data-tone="${n}" aria-pressed="${!n}" aria-label="צבעוניות ${n + 1}"></button>`).join('')}</div>
     <button type="button" class="tools-name">שם אחר</button><p class="tools-hint">${i.down} <span class="at-desk">גללו, זה הופך לטלפון</span></p></div>
   <div class="show" data-step="customer">
     <div class="show-step" data-step="customer"><h2 data-say="customer">עכשיו תזמינו אצל עצמכם.</h2><div class="show-split"><div><p>שלחו הזמנה מהטלפון, ותראו איפה היא נוחתת.</p><button type="button" class="btn btn-white show-order">לפתוח הזמנה</button></div><aside class="scan" aria-live="polite" hidden><div class="scan-code"></div><p class="scan-words"><b></b><span></span></p></aside></div></div>

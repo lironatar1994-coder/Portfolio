@@ -11,7 +11,7 @@ const watch = page => {
   page.on('response', response => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
   return problems;
 };
-const INTRO = 1, HERO = INTRO + 2.16, to = (page, screens) => page.evaluate(v => scrollTo(0, innerHeight * v), HERO + screens);
+const INTRO = 1, HERO = INTRO, to = (page, screens) => page.evaluate(v => scrollTo(0, innerHeight * v), HERO + screens);
 const toDemo = page => to(page, 2.2);
 const mine = page => page.locator('.frame > .site:not(.site-old):not(.site-pass)');
 const asked = (page, n) => expect(page.locator('.theatre')).toHaveAttribute('data-ask', `${n}`);
@@ -162,10 +162,9 @@ test('every field builds a site that stays inside its frame at every width', asy
     await page.locator('#tools-field').selectOption(field);
     expect(await spills(), field).toEqual([]);
   }
-  for (let look = 1; look < 6; look++) {
-    await page.locator('.tools-more').click();
-    await expect(page.locator('.tools-count')).toHaveText(`${look + 1}/6`);
-    expect(await spills(), `design ${look + 1}`).toEqual([]);
+  for (const trade of ['pizza', 'barber', 'moving', 'dentist', 'swim', 'yoga']) {                 // one of every layout, and the signs
+    await page.goto('about:blank'); await open(page, '/#b=' + encodeURIComponent('ד״ר אביגיל בן־דוד ובניה') + '&f=' + trade); await asked(page, 3); await page.evaluate(() => document.fonts.ready);
+    expect(await spills(), trade).toEqual([]);
   }
 });
 
@@ -205,7 +204,7 @@ test('the first screen says who and what, before any script; then the line to wr
   expect(problems).toEqual([]);
 });
 
-test('the name, then the field in their own words, and then the scroll shows only designs of theirs', async ({ page }) => {
+test('the name, then the field in their own words, and then the scroll goes straight into their site', async ({ page }) => {
   await open(page, '/');
   await toLine(page); await page.locator('#biz').fill('גלעד ובניו'); await page.keyboard.press('Enter'); await asked(page, 2);
   await expect(page.locator('#trade')).toBeFocused(); await expect(page.locator('#trade')).toHaveValue('');       // the name says nothing about it
@@ -215,13 +214,9 @@ test('the name, then the field in their own words, and then the scroll shows onl
   await expect(page.getByText('מה הכי קרוב?')).toBeVisible();
   await page.locator('#trade').fill('חשמלאי'); await page.keyboard.press('Enter'); await asked(page, 3);
   await page.waitForTimeout(2600);
-  const looks = new Set();
-  for (const step of [0, .5, .9]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO + step); await page.waitForTimeout(1200);
-    await expect(mine(page).locator('h2').first()).toContainText('גלעד ובניו');
-    looks.add(await mine(page).getAttribute('class'));
-  }
-  expect(looks.size).toBe(3);
+  await expect(mine(page)).toHaveClass(/s-trade/); await expect(page.locator('.steps')).toContainText('גוללים פנימה');
+  await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO + 1.05); await expect(page.locator('.theatre')).toHaveClass(/is-site/, { timeout: 9000 });
+  await expect(mine(page).locator('h2').first()).toContainText('גלעד ובניו');
   await expect(page.locator('#tools-field')).toHaveValue('electrician');
   expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('חשמלאי');
 });
