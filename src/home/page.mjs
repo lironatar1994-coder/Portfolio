@@ -51,14 +51,16 @@ ${[...first, 'blank.js', 'plates.js', 'rope.js', 'logo.js'].map(f => `<link rel=
 <button type="button" class="sound-float" aria-label="לכבות צליל" hidden>${i.sound}</button>
 <main id="main">
 
-<section class="act" aria-labelledby="hero-title"><div class="theatre is-hall" data-ask="1" style="${sizes}">
+<section class="act" aria-labelledby="hero-title"><div class="theatre is-hall is-intro" data-ask="1" style="${sizes}">
   <canvas class="silk silk-back" aria-hidden="true"></canvas>
   <i class="glow" aria-hidden="true"></i>
   <div class="frame"><div class="site" aria-label="סקיצת האתר" inert></div>
     <i class="edge" aria-hidden="true"></i></div><script>{const f=document.currentScript.previousElementSibling,d=document.documentElement,W=d.clientWidth,S=innerHeight,h=S-64,s=W<900,t=s?112:160,b=s?46:66,k=Math.min((S-t-b)/h,s?(W-24)/W:.62),y=s?t:t+Math.max(0,(S-t-b-h*k)/2);if(!d.classList.contains('still'))f.style.cssText='width:'+W+'px;height:'+h+'px;transform:translate('+(W-W*k)/2+'px,'+y+'px) scale('+k+');--r:'+(s?24:18)/k+'px'}</script>
+  <div class="intro"><h1 id="hero-title"><span class="i-what">בניית אתרים, <span>אוטומציה עסקית ומערכות</span></span> <span class="i-for">לחזון שלכם.</span></h1>
+    <button type="button" class="go-on" aria-label="בואו נעשה לכם את זה">${i.down}</button></div>
   <div class="logo" aria-hidden="true">${logoSvg('tall', 'logo-tall')}${logoSvg('wide', 'logo-wide')}</div>
   <canvas class="rope" aria-hidden="true"></canvas>
-  <div class="blank">${plateHtml('auto')}
+  <div class="blank" inert><h2 class="do">בואו נעשה לכם את זה.</h2>${plateHtml('auto')}
     <form class="label" autocomplete="off" onsubmit="return false"><i class="line" aria-hidden="true"></i>
       <div class="asked ask-name"><label for="biz">${WORDS.name}</label><input id="biz" type="text" name="biz" maxlength="28" placeholder=" " enterkeyhint="next" spellcheck="false"></div>
       <button type="button" class="rename"><span class="sr">שם העסק: <b data-sign></b>. </span><span>לשנות</span></button>
@@ -69,7 +71,7 @@ ${[...first, 'blank.js', 'plates.js', 'rope.js', 'logo.js'].map(f => `<link rel=
   <div class="hall" aria-hidden="true"></div>
   <canvas class="silk silk-front" aria-hidden="true"></canvas>
   <div class="opening">
-    <h1 id="hero-title"><span class="h-big">החזון שלכם כבר כאן.</span> <span class="h-what">בניית אתרים ומערכות לעסקים</span></h1>
+    <p class="h-big">החזון שלכם כבר כאן.</p>
     <button type="button" class="anew">שם אחר</button>
     <button type="button" class="dive" aria-label="להיכנס לאתר"></button>
     <p class="steps"><span>גוללים לעיצוב הבא</span><b aria-hidden="true">${'<i></i>'.repeat(6)}</b></p>

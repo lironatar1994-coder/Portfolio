@@ -6,7 +6,8 @@ Replaces the white cloth and blue thread of December 2026 (in the git history). 
 
 A dark stage and one scarlet thread: **חוט השני**, shani, the Hebrew idiom for the line that runs through everything. The page follows it from top to bottom:
 
-1. **The logo makes the site.** Where the small logo usually stands there is one question, "מה שם העסק שלכם?", and under it a line to write on. The line is a thread. It runs to the edge of the screen, turns down, and becomes one rope that writes LA webs, giant: LA in bone and webs in scarlet, as in the logo. Every key pulls on it. When the trade is known the rope takes its colour, and when it is chosen the rope leaves the letters and weaves the visitor's real site, band after band, along the site's own lines. Its end becomes the caret once more and is gone. Somebody who only scrolls sees it weave a sample business, and then others.
+1. **Who, and what for.** The first screen is only the studio: LA webs, giant, written with one rope that hangs from above (LA in bone and webs in scarlet, as in the logo), and "בניית אתרים, אוטומציה עסקית ומערכות לחזון שלכם." An arrow, and nothing to fill in.
+   **Let us make it for you.** The scroll pulls the logo down and bends the thread it hangs from into a line to write on. "בואו נעשה לכם את זה.", one question, "מה שם העסק שלכם?", and the line. Every key pulls on it. When the trade is known the rope takes its colour, and when it is chosen the rope leaves the letters and weaves the visitor's real site, band after band, along the site's own lines. Its end becomes the caret once more and is gone. Somebody who only scrolls sees it weave a sample business, and then others.
 2. **The journey.** The scroll pulls one thread through a dark world. Each rest is one capability, said very large, with one thing happening at scale: your own bot, messages, emails, reminders, payments, a report every morning, and two real systems of the studio, Desk and Server Monitor, with made-up data. No little stories about moving a diary entry.
 3. **More to want:** an ad, sales, a CRM, anything.
 4. **Real work:** the newest sites first, their whole hero, in motion.
@@ -23,7 +24,7 @@ An Israeli business owner about to spend thousands of shekels, **usually on a ph
 - **A trade has a site of its own.** One picture made for it, without a word in it; the name, line, prices and button are live text over its empty wall or on its blank sign. No two neighbours share a typeface, a colour or a layout. The bar is a site of the year: a picture that is only correct is made again.
 - The logo has to become the site. It never fades out while something else appears. The moment takes about two and a half seconds and ends on the real, working site; if the pictures are late the cloth waits for them, 4.5 seconds at most.
 - The rope is one clean colour at a time. Two contrasting strands look like hazard tape.
-- The promise (החזון שלכם כבר כאן) stands quietly at the foot of the first screen, steps aside while somebody writes, and stands large over the site when it has come true.
+- The first screen says "לחזון שלכם". The same words come back over the finished site, "החזון שלכם כבר כאן.", when it has come true, and not before.
 - On a phone the keyboard covers the lower half: question, text and suggestions stay in the top 380 pixels.
 - The first screen has no photograph. The logo is the picture, and it is in the page itself, so it is there in the first frame.
 - On the hero there is one thing to do: answer the question. No WhatsApp button and no sound button until it has passed.

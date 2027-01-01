@@ -7,7 +7,7 @@ import { logoRope, trace } from './logo.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
-const KEYS = 6, BANDS = 12, PITCH = 1.02;                             // how far one strand goes along the rope, in halves of its thickness
+const KEYS = 6, BANDS = 12, HANG = 60, PITCH = 1.02;                             // how far one strand goes along the rope, in halves of its thickness
 
 /* ---------- colours ---------- */
 const reader = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -139,30 +139,39 @@ export function createRope(theatre, { logo, canvas }) {
   let live = false, lost = false, visible = true, looping = false, last = 0, born = 0, odd = false;
   let shift = 0, drop = 0, speed = 0, lift = 0, twist = 0, front = 1e6, old = SCARLET, now = SCARLET, keys = Array.from({ length: KEYS }, () => ({ s: 1e6, a: 0, g: 0 })), turn = 0;
   let hand = { x: -999, y: -999, k: 0, to: 0 }, glint = -999, ends = [-1e6, 1e6], job = null, writing = null;
+  let pose = 0, rise = 0, hung = 0;                                     // 1: it hangs from the line they write on. 0: the first screen, higher up, from above. rise: how much higher
   const wire = { y: 0, left: 0 };                                       // where the line of the page ends and the rope begins
 
   /* ---------- laying it out ---------- */
   /** Points to a ribbon. Every point: x, y, half thickness, does it move with the logo, does it sway. s0: the length at the first one. */
-  function load(list, s0) {
-    const n = list.length, data = new Float32Array(n * 22); let s = s0, tw = 0;
+  function load(list, s0, part = list.length) {
+    const all = list.length, n = part, data = new Float32Array(n * 22); let s = s0, tw = 0;
     for (let i = 0; i < n; i++) {
-      const p = list[i], a = list[Math.max(0, i - 1)], b = list[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+      const p = list[i], a = list[Math.max(0, i - 1)], b = list[Math.min(all - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
       if (i) { const far = Math.hypot(p[0] - a[0], p[1] - a[1]); s += far; tw += far / (PITCH * Math.max(3, p[2])); }
       p[5] = s;
-      const q = list[Math.max(0, i - 3)], z = list[Math.min(n - 1, i + 3)], ux = p[0] - q[0], uy = p[1] - q[1], vx = z[0] - p[0], vy = z[1] - p[1], la = Math.hypot(ux, uy), lb = Math.hypot(vx, vy), bend = la && lb ? (ux * vy - uy * vx) / (la * lb) : 0, round = Math.abs(bend) > .02 ? (la + lb) / 2 / Math.abs(Math.asin(clamp(bend, -1, 1))) : 1e4;
+      const q = list[Math.max(0, i - 3)], z = list[Math.min(all - 1, i + 3)], ux = p[0] - q[0], uy = p[1] - q[1], vx = z[0] - p[0], vy = z[1] - p[1], la = Math.hypot(ux, uy), lb = Math.hypot(vx, vy), bend = la && lb ? (ux * vy - uy * vx) / (la * lb) : 0, round = Math.abs(bend) > .02 ? (la + lb) / 2 / Math.abs(Math.asin(clamp(bend, -1, 1))) : 1e4;
       for (const side of [0, 1]) data.set([p[0], p[1], nx, ny, s, p[2], tw, side ? 1 : -1, p[3], p[4], (side ? bend > 0 : bend < 0) ? Math.max(1.5, round * .97) : 1e4], (i * 2 + side) * 11);
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); pts = list; count = n * 2; first = s0; return s;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer); if (part < all) { gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); first = s0; return s; }
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); pts = list; count = n * 2; first = s0; return s;
   }
   /** Equal steps along a path, as points of the rope. */
   const along = (d, r, step, k = 0, flex = 0) => { const raw = trace(d), out = []; let rest = 0; for (let i = 1; i < raw.length; i++) { const [x, y] = raw[i - 1], [X, Y] = raw[i], far = Math.hypot(X - x, Y - y); for (let t = rest; t < far; t += step) out.push([x + (X - x) * t / far, y + (Y - y) * t / far, r, k, flex]); rest = far ? (step - (far - rest) % step) % step : rest; } out.push([...raw.at(-1), r, k, flex]); return out; };
+  /** The same number of points on any path, so one can turn into another. */
+  const even = d => { const raw = trace(d), at = [0]; for (let i = 1; i < raw.length; i++) at.push(at[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1])); let i = 0; return Array.from({ length: HANG }, (_, n) => { const d = at.at(-1) * n / (HANG - 1); while (i < raw.length - 2 && at[i + 1] < d) i++; const f = (d - at[i]) / (at[i + 1] - at[i] || 1); return [mix(raw[i][0], raw[i + 1][0], f), mix(raw[i][1], raw[i + 1][1], f)]; }); };
+  /** Only the thread the logo hangs from has changed. */
+  function rehang() { const [fall] = letters(); for (let i = 0; i < hung; i++) pts[i] = fall[i]; drop = measureLong(fall) + Math.hypot(pts[hung][0] - fall.at(-1)[0], pts[hung][1] - fall.at(-1)[1]); load(pts, -drop, hung); }
   const measureLong = list => list.reduce((sum, p, i) => i ? sum + Math.hypot(p[0] - list[i - 1][0], p[1] - list[i - 1][1]) : 0, 0);
 
   function letters() {
     const k = scale, top = box.y, x = box.x + shape.stem * k, r = shape.thin * k * .56, R = small ? 26 : 40, y = wire.y;
     // from the end of the written line: round the corner and down to the L
-    const fall = along(`M${x + R} ${y}Q${x} ${y} ${x} ${y + R}V${top + shape.points[0][1] * k}`, r, 3).map(p => { const t = clamp((p[1] - y) / Math.max(1, top - y)); return [p[0], p[1], r, t, t]; });
-    return [fall, shape.points.map(([px, py, pr]) => [box.x + px * k, top + py * k, pr * k, 1, 1])];
+    const end = top + shape.points[0][1] * k, low = even(`M${x + R} ${y}Q${x} ${y} ${x} ${y + R}V${end}`), up = end + rise;
+    // and on the first screen: straight down from above on a phone, in from the side under the menu on a large screen
+    const high = pose === 1 ? low : even(small ? `M${x} -30V${up}` : `M-30 ${up - 52}H${x - 40}Q${x} ${up - 52} ${x} ${up - 12}V${up}`);
+    const fall = low.map(([a, b], i) => { const u = i / (HANG - 1), t = clamp((b - y) / Math.max(1, top - y)), w = mix(u, t, pose); return [mix(high[i][0], a, pose), mix(high[i][1] - rise * u, b, pose), r, w, t * pose]; });
+    hung = HANG; return [fall, shape.points.map(([px, py, pr]) => [box.x + px * k, top + py * k, pr * k, 1, 1])];
   }
   function layout() {
     if (lost) return;
@@ -171,7 +180,8 @@ export function createRope(theatre, { logo, canvas }) {
     W = theatre.clientWidth; H = theatre.clientHeight; small = W < 900; ratio = clamp(devicePixelRatio || 1, 1.5, small ? 2 : 1.6);                              // never below one and a half, or the strands have steps on a plain screen
     const cw = Math.round(W * ratio), ch = Math.round(H * ratio); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; less = small ? 4 : 6; gw = Math.ceil(W / less); gh = Math.ceil(H / less); gl.bindTexture(gl.TEXTURE_2D, soft); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, soft, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     const kind = pic.classList.contains('logo-wide') ? 'wide' : 'tall'; if (shape?.kind !== kind) shape = { kind, ...logoRope(kind, kind === 'wide' ? 3.4 : 2.2) };
-    scale = r.width / shape.w; box = { x: r.left - base.left, y: r.top - base.top }; wire.y = pen.top - base.top + pen.height / 2;
+    const sheet = getComputedStyle(logo), lift0 = parseFloat(sheet.getPropertyValue('--lifted')) || 0;
+    scale = r.width / shape.w; rise = lift0; box = { x: r.left - base.left, y: r.top - base.top - rise * (1 - pose) }; wire.y = pen.top - base.top + pen.height / 2;
     const [fall, word] = letters(); drop = measureLong(fall);
     if (job) { job.lay(); } else { long = load([...fall, ...word], -drop); }
     shape.end = measureLong(word); draw(performance.now());
@@ -189,7 +199,7 @@ export function createRope(theatre, { logo, canvas }) {
     }
     const calm = clamp((time - born) / 1400), shown = !job?.dark;
     const dress = ({ p, u }) => {
-      gl.useProgram(p); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uT, t); gl.uniform1f(u.uSway, calm * (small ? .75 : 1)); gl.uniform1f(u.uShift, shift + lift); gl.uniform1f(u.uTwist, 0);
+      gl.useProgram(p); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uT, t); gl.uniform1f(u.uSway, calm * (small ? .75 : 1)); gl.uniform1f(u.uShift, shift + lift + rise * (1 - pose)); gl.uniform1f(u.uTwist, 0);
       gl.uniform4fv(u.uKey, keys.flatMap(k => [k.s, k.a, small ? 74 : 120, k.g])); gl.uniform4f(u.uHand, hand.x, hand.y, hand.k, small ? 70 : 130);
       gl.uniform2f(u.uEnds, ends[0], ends[1]); gl.uniform1f(u.uFront, front); gl.uniform1f(u.uFrom, -drop); gl.uniform1f(u.uTo, job ? job.red : 1e7); gl.uniform1f(u.uGlint, glint); gl.uniform2f(u.uLa, 0, shape.la * scale); gl.uniform2f(u.uBone, old === SCARLET ? 1 : 0, now === SCARLET ? 1 : 0);
     };
@@ -201,7 +211,7 @@ export function createRope(theatre, { logo, canvas }) {
       dress(rope); gl.bindVertexArray(vao); gl.uniform1f(rope.u.uPx, px); gl.uniform1f(rope.u.uPad, 3); gl.uniform1f(rope.u.uSmall, 0); gl.uniform3fv(rope.u.uOld, c3(old.strands)); gl.uniform3fv(rope.u.uNew, c3(now.strands)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, count);
     }
     const tip = !shown ? null : (job && job.head < job.end) || writing ? at(ends[1]) : null;
-    if (tip) { const size = small ? 190 : 300; gl.useProgram(spark.p); gl.bindVertexArray(none); gl.uniform2f(spark.u.uRes, W, H); gl.uniform4f(spark.u.uRect, tip[0] - size / 2, tip[1] - size / 2 + (tip[3] ? shift : 0), size, size); gl.uniform3fv(spark.u.uGlow, now.glow); gl.uniform1f(spark.u.uLit, 1); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    if (tip) { const size = small ? 190 : 300; gl.useProgram(spark.p); gl.bindVertexArray(none); gl.uniform2f(spark.u.uRes, W, H); gl.uniform4f(spark.u.uRect, tip[0] - size / 2, tip[1] - size / 2 + (tip[3] ? shift + rise * (1 - pose) : 0), size, size); gl.uniform3fv(spark.u.uGlow, now.glow); gl.uniform1f(spark.u.uLit, 1); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   }
   /** The point of the rope at a length. */
   function at(s) { let a = 0, b = pts.length - 1; if (s <= pts[0][5]) return pts[0]; if (s >= pts[b][5]) return pts[b]; while (b - a > 1) { const m = (a + b) >> 1; pts[m][5] <= s ? a = m : b = m; } return pts[a]; }
@@ -209,11 +219,11 @@ export function createRope(theatre, { logo, canvas }) {
   function tick(time) {
     if (!visible || document.hidden || lost || !live) { looping = false; return; }
     requestAnimationFrame(tick);
-    const dt = Math.min(.25, (time - last) / 1000), busy = job || writing || front < long || Math.abs(speed) > 1 || Math.abs(target - shift) > .3 || hand.k > .01 || keys.some(k => k.a > .05);
+    const dt = Math.min(.25, (time - last) / 1000), busy = time - stirred < 200 || job || writing || front < long || Math.abs(speed) > 1 || Math.abs(target - shift) > .3 || hand.k > .01 || keys.some(k => k.a > .05);
     if (!busy && small && (odd = !odd)) return;                         // at rest a phone draws every second frame
     last = time; step(dt, time); draw(time);
   }
-  let target = 0;
+  let target = 0, stirred = 0;
   function step(dt, time) {
     for (const k of keys) if (k.a > .02) { k.s += dt * (small ? 2300 : 3900); k.a *= Math.exp(-dt * 1.5); k.g *= Math.exp(-dt * 1.7); if (k.s > shape.end + 200) k.a = k.g = 0; }
     speed += (-lift * 210 - speed * 11) * dt; lift += speed * dt;
@@ -241,7 +251,7 @@ export function createRope(theatre, { logo, canvas }) {
         head: 0, clock: 0, since: 0, run: 1, strung: 0, bands: [], frame: null, end: 0, red: 1e7, lit: 1, stop,
         lay() {
           const before = places, p = plan(), f = p.frame, X0 = f.x, X1 = f.x + f.w, Y0 = f.y, Y1 = f.y + f.h, R = f.r, [fall, word] = letters(), [cx, cy] = p.pen;
-          for (const q of [...fall, ...word]) q[1] += (shift + lift) * q[3]; shift = target = lift = speed = 0;
+          for (const q of [...fall, ...word]) q[1] += (shift + lift + rise * (1 - pose)) * q[3]; shift = target = lift = speed = 0;
           const line = along(`M${cx} ${cy}V${wire.y}H${fall[0][0]}`, small ? 2.5 : 3.5, 5), list = [...line, ...fall, ...word], s0 = -measureLong([...line, ...fall]);
           const out = word.at(-1), sway = small ? 70 : 190, E = X1 - R - 30, add = d => { list.push(...along(d, thick, small ? 5 : 7).slice(1)); return measureLong(list) + s0; };
           const s = { start: s0, logo: measureLong(list) + s0 }; s.out = add(`M${out[0]} ${out[1]}C${out[0] + sway * .7} ${out[1] - 40} ${X1 + sway} ${Y1} ${E} ${Y1}`);
@@ -301,6 +311,8 @@ export function createRope(theatre, { logo, canvas }) {
     dye(next) { next ||= SCARLET; if (next === now || JSON.stringify(next) === JSON.stringify(now)) return; old = now === SCARLET || front > 400 ? now : old; now = next; front = -drop; loop(); },
     /** Lower the letters on their thread, to make room for what is written above them. */
     lower(y) { target = y; loop(); },
+    /** The way between the two screens, 0 to 1. */
+    pose(to) { if (Math.abs(to - pose) < 1e-4) return; pose = to; if (!job && !lost && count) rehang(); last -= 20; stirred = performance.now(); loop(); },
     touch(x, y, force = 1) { hand.x = x; hand.y = y; hand.to = force; loop(); },
     /** Written again from the beginning, when they come back for another name. */
     write(ms = 1100) { if (lost) return; job?.stop(); canvas.classList.add('is-on'); logo.classList.add('is-drawn'); old = now = SCARLET; front = 1e6; ends = [-1e6, 1e6]; live = true; born = performance.now(); canvas.style.visibility = 'visible'; shift = target = 0; layout(); writing = { t: 0, ms }; ends[1] = -drop; loop(); },

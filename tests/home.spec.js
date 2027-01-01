@@ -11,12 +11,15 @@ const watch = page => {
   page.on('response', response => { if (response.status() >= 400) problems.push(`${response.status()} ${response.url()}`); });
   return problems;
 };
-const HERO = 2.16, to = (page, screens) => page.evaluate(v => scrollTo(0, innerHeight * v), HERO + screens);
+const INTRO = 1, HERO = INTRO + 2.16, to = (page, screens) => page.evaluate(v => scrollTo(0, innerHeight * v), HERO + screens);
 const toDemo = page => to(page, 2.2);
 const mine = page => page.locator('.frame > .site:not(.site-old):not(.site-pass)');
 const asked = (page, n) => expect(page.locator('.theatre')).toHaveAttribute('data-ask', `${n}`);
+/** From the first screen to the second, where there is a line to write on. */
+const toLine = async page => { await page.evaluate(v => { if (document.querySelector('.theatre').classList.contains('is-intro')) scrollTo(0, innerHeight * v); }, INTRO); await expect(page.locator('.theatre')).not.toHaveClass(/is-intro/); await page.waitForTimeout(250); };
 /** The two questions, as a visitor answers them: the name, Enter, the field (already written when the name says it), Enter. */
 async function answer(page, name, trade) {
+  await toLine(page);
   await page.locator('#biz').fill(name); await page.keyboard.press('Enter'); await asked(page, 2);
   if (trade) { await page.locator('#trade').fill(trade); await expect(page.getByRole('option').first()).toBeVisible(); }
   else await expect(page.locator('#trade')).not.toHaveValue('');
@@ -65,9 +68,9 @@ test('the page stays at the top while loading and while a name is typed', async 
   await expect(page.locator('#top-bar .mark')).toBeInViewport();                 // the bar once hid while the lower sections were on their way
   await page.waitForTimeout(2200);
   await expect(page.locator('#top-bar .mark')).toBeInViewport();
-  await page.locator('#biz').fill('עו״ד כהן');
+  await toLine(page); await page.locator('#biz').fill('עו״ד כהן');
   await page.waitForTimeout(700);
-  expect(await page.evaluate(() => scrollY)).toBeLessThan(60);
+  expect(await page.evaluate(() => scrollY / innerHeight)).toBeCloseTo(INTRO, 1);
   await expect(page.locator('#tools-field')).toHaveValue('law');
 });
 
@@ -95,6 +98,9 @@ test('on a phone the client films are stories, and the first screen says what to
   test.skip(info.project.name !== 'mobile', 'phones only');
   await page.setViewportSize({ width: 360, height: 620 });
   await open(page, '/');
+  await expect(page.locator('#hero-title')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.go-on')).toBeInViewport({ ratio: 1 });
+  await page.locator('.go-on').click(); await expect(page.locator('.theatre')).not.toHaveClass(/is-intro/); await page.waitForTimeout(900);
+  await expect(page.getByRole('heading', { name: 'בואו נעשה לכם את זה.' })).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.plate .pl-q1').last()).toBeInViewport();
   await expect(page.locator('#biz')).toBeInViewport();
   await page.evaluate(() => { const e = document.querySelector('.proof-reel'); scrollTo(0, e.getBoundingClientRect().top + scrollY); });
@@ -163,29 +169,35 @@ test('every field builds a site that stays inside its frame at every width', asy
   }
 });
 
-test('the first screen is the question and the giant logo, before any script; somebody who only scrolls sees it weave a sample, then others', async ({ page }) => {
+test('the first screen says who and what, before any script; then the line to write on; somebody who only scrolls sees the logo weave a sample, then others', async ({ page }) => {
   const problems = watch(page);
   let go; const wait = new Promise(done => { go = done; });
   await page.route('**/home.js', async route => { await wait; await route.continue(); });
   await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('.logo svg:visible')).toBeInViewport({ ratio: .9 });
-  await expect(page.locator('.pl-q1')).toHaveText('מה שם העסק שלכם?');
-  await expect(page.locator('#top-bar .mark')).toBeHidden();
-  const still = await page.locator('.logo svg:visible').boundingBox(); go(); await whole(page); await page.waitForTimeout(700);
+  const logo = page.locator('.logo svg:visible'), title = page.getByRole('heading', { level: 1 });
+  await expect(logo).toBeInViewport({ ratio: .9 }); await expect(title).toBeInViewport({ ratio: 1 });
+  await expect(title).toContainText('בניית אתרים, אוטומציה עסקית ומערכות לחזון שלכם.');
+  const a = await logo.boundingBox(), b = await title.boundingBox(); expect(b.y).toBeGreaterThan(a.y + a.height - 14);             // the words stand under the letters
+  const still = a; go(); await whole(page); await page.waitForTimeout(700);
   const live = await page.locator('.logo').boundingBox(); for (const side of ['x', 'y', 'width']) expect(Math.abs(live[side] - still[side])).toBeLessThan(2);
+
+  await toLine(page);
+  await expect(page.getByRole('heading', { name: 'בואו נעשה לכם את זה.' })).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.pl-q1')).toHaveText('מה שם העסק שלכם?'); await expect(title).toBeHidden(); await asked(page, 1);
 
   const names = new Set();
   for (const step of [.45, .85, 1.2]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), step);
+    await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO + step);
     await asked(page, 3); await page.waitForTimeout(step < .5 ? 2600 : 1100);
     names.add(await mine(page).locator('h2').first().textContent());
   }
   expect(names.size).toBe(3);
   await expect(page.locator('#biz')).toHaveValue('');
   await expect(page.locator('#top-bar .mark')).toBeVisible();
-  await page.evaluate(() => scrollTo(0, 0)); await asked(page, 1);
+  await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO); await asked(page, 1);
   await expect(page.locator('.pl-name')).toHaveText('כתבו כאן');
-  await page.evaluate(() => scrollTo(0, innerHeight * .45)); await asked(page, 3); await page.waitForTimeout(2600);
+  await page.evaluate(() => scrollTo(0, 0)); await expect(title).toBeVisible();
+  await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO + .45); await asked(page, 3); await page.waitForTimeout(2600);
   await page.getByRole('button', { name: 'עכשיו עם השם שלכם' }).click(); await asked(page, 1);
   await expect(page.locator('#biz')).toBeFocused();
   await answer(page, 'ברבר גלעד'); await page.waitForTimeout(1500);
@@ -195,7 +207,7 @@ test('the first screen is the question and the giant logo, before any script; so
 
 test('the name, then the field in their own words, and then the scroll shows only designs of theirs', async ({ page }) => {
   await open(page, '/');
-  await page.locator('#biz').fill('גלעד ובניו'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await toLine(page); await page.locator('#biz').fill('גלעד ובניו'); await page.keyboard.press('Enter'); await asked(page, 2);
   await expect(page.locator('#trade')).toBeFocused(); await expect(page.locator('#trade')).toHaveValue('');       // the name says nothing about it
   await page.locator('#trade').fill('וטרנר');                                                     // a letter is missing
   await expect(page.getByRole('option').first()).toContainText('וטרינר');
@@ -205,7 +217,7 @@ test('the name, then the field in their own words, and then the scroll shows onl
   await page.waitForTimeout(2600);
   const looks = new Set();
   for (const step of [0, .5, .9]) {
-    await page.evaluate(v => scrollTo(0, innerHeight * v), step); await page.waitForTimeout(1200);
+    await page.evaluate(v => scrollTo(0, innerHeight * v), INTRO + step); await page.waitForTimeout(1200);
     await expect(mine(page).locator('h2').first()).toContainText('גלעד ובניו');
     looks.add(await mine(page).getAttribute('class'));
   }
@@ -216,7 +228,7 @@ test('the name, then the field in their own words, and then the scroll shows onl
 
 test('when the name already says the field it is written for them, and the first key writes over it', async ({ page }) => {
   await open(page, '/');
-  await page.locator('#biz').fill('ברק ושות׳'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await toLine(page); await page.locator('#biz').fill('ברק ושות׳'); await page.keyboard.press('Enter'); await asked(page, 2);
   await expect(page.locator('#trade')).toHaveValue('משרד מקצועי');
   await page.waitForTimeout(1800);                                                                // the name is still on its way up
   await page.keyboard.type('פיצה');
@@ -252,7 +264,7 @@ test('a trade has a site of its own, made before their eyes, and none of its pic
 
 test('the name alone is enough to know the trade, and the thread is drawn while the site is built', async ({ page }) => {
   await open(page, '/');
-  await page.locator('#biz').fill('סושי אורן'); await page.keyboard.press('Enter'); await asked(page, 2);
+  await toLine(page); await page.locator('#biz').fill('סושי אורן'); await page.keyboard.press('Enter'); await asked(page, 2);
   await expect(page.locator('#trade')).toHaveValue('סושי'); await page.waitForTimeout(900);
   await page.keyboard.press('Enter');
   await expect(page.locator('.is-making .mk-line')).toBeAttached();
@@ -275,12 +287,9 @@ test('another name, pressed early or after a shared link: the logo is written ag
   expect(page.url()).not.toContain('#b=');
 });
 
-test('the promise stands over the site, steps aside for the writing, and a shared link opens clean and sharp', async ({ page }) => {
+test('the promise waits until it has come true, and a shared link opens clean and sharp', async ({ page }) => {
   await open(page, '/');
   const promise = page.getByText('החזון שלכם כבר כאן.');
-  await expect(promise).toBeInViewport();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('בניית אתרים ומערכות לעסקים');
-  await page.locator('#biz').click();
   await expect(promise).toHaveCSS('opacity', '0');
   await page.goto('/#b=' + encodeURIComponent('הקרמיקה של דנה') + '&f=shop&d=2-1'); await page.reload();
   await expect(promise).toHaveCSS('opacity', '1');
@@ -288,26 +297,10 @@ test('the promise stands over the site, steps aside for the writing, and a share
   await expect.poll(() => page.locator('.frame .site img[src*="shop-hero"]').first().evaluate(i => i.src.includes('-800') && !i.srcset)).toBe(false);
 });
 
-test('a slow connection: the question stands in its place from the start, and a name typed early is kept', async ({ page }) => {
-  let go; const wait = new Promise(done => { go = done; });
-  await page.route('**/home.js', async route => { await wait; await route.continue(); });
-  await page.goto('/', { waitUntil: 'commit' });
-  await expect(page.locator('.plate .pl-q1').first()).toBeVisible();
-  const before = await page.locator('.frame').boundingBox(), bar = await page.locator('#top-bar .mark').boundingBox();
-  expect(before.y).toBeGreaterThanOrEqual(bar.y + bar.height - 12);
-  await page.locator('#biz').fill('ברק שיפוצים'); await page.keyboard.press('Enter');
-  expect(page.url()).not.toContain('biz=');
-  go(); await page.waitForTimeout(1500);
-  await page.locator('#biz').blur(); await page.waitForTimeout(1200);                             // while it is written in, the site stands higher
-  const after = await page.locator('.frame').boundingBox();
-  for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(after[side] - before[side])).toBeLessThan(3);
-  await expect(page.locator('.plate .pl-name').last()).toContainText('ברק שיפוצים');
-});
-
 test('after the hero one red thread leads through the automations, in the name of the business, and ends at the button', async ({ page }) => {
   const problems = watch(page);
   await open(page, '/');
-  await page.locator('#biz').fill('מאפיית תמר'); await page.locator('#biz').blur();
+  await toLine(page); await page.locator('#biz').fill('מאפיית תמר'); await page.locator('#biz').blur();
   const along = (section, part) => page.evaluate(([s, part]) => { const e = document.querySelector(s); scrollTo(0, e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * part); }, [section, part]);
   await along('.journey', .02);
   await expect(page.getByRole('heading', { name: 'צריכים אוטומציה?' })).toBeInViewport();       // nobody chose a site, so nothing stands between
@@ -325,7 +318,7 @@ test('the page has no sideways scroll, and no serious accessibility problems', a
   await open(page, '/');
   await page.waitForTimeout(1200);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  for (const stop of [0, HERO + 1.05, HERO + 2.2]) {
+  for (const stop of [0, INTRO, HERO + 1.05, HERO + 2.2]) {
     await page.evaluate(v => scrollTo(0, innerHeight * v), stop); await page.waitForTimeout(900);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => `${stop}: ${v.id} ${v.nodes.map(n => n.target).slice(0, 4)}`)).toEqual([]);

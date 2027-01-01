@@ -23,8 +23,8 @@ if (only !== 'share') {
 if (only !== 'icons') {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } }), out = resolve(home, `.${shareImage}`);
   await page.goto(process.env.BASE || 'http://127.0.0.1:4173/');
-  // The hero as a visitor meets it: the question, the line, and the giant logo that hangs from it. Without the menu, and standing still.
-  await page.addStyleTag({ content: '.top nav{display:none!important}.pen::after{animation:none!important}' });
+  // The first screen as a visitor meets it: the giant logo and what the studio does. Without the menu and the arrow.
+  await page.addStyleTag({ content: '.top nav,.go-on{display:none!important}' });
   await page.waitForTimeout(1800);
   await page.screenshot({ path: out, type: 'jpeg', quality: 86 }); await told(out);
 }

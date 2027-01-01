@@ -2,7 +2,7 @@
 
 The studio site at https://lawebs.co.il. Hebrew, RTL, static, no framework and no external requests.
 
-The homepage sells by doing. The hero is one question and the giant logo, written with one rope that begins as the line to write on. A visitor writes the business name and the field, and the rope leaves the letters and weaves their site. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
+The homepage sells by doing. The hero has two screens. First the giant logo, written with one rope, and what the studio does. Then the scroll bends the thread it hangs from into a line to write on, under one question. A visitor writes the business name and the field, and the rope leaves the letters and weaves their site. Scrolling shows more designs of it; pressing goes into it, where it can be redesigned, turned into a phone, and ordered from, and the order arrives on the owner's screen. Then one scarlet thread leads through automations, more things to want, real work, and writes "בואו נדבר" round the button.
 
 This folder (`Work\LAWEBS`) and `Work\Portfolio` are two checkouts of the same GitHub repository. Work here; pull before working in the other one.
 

@@ -1,5 +1,6 @@
-// Act one: a question, a line to write on, and the studio's name, written with one rope that begins as that line. The
-// visitor writes the name and then the field, every key pulls on the rope, and it takes the colours of their trade. Then
+// Act one, two screens. First the studio's name, giant, written with one rope, and what the studio does. The scroll bends
+// the thread it hangs from into a line to write on, and there is one question.
+// The visitor writes the name and then the field, every key pulls on the rope, and it takes the colours of their trade. Then
 // it leaves the letters and weaves their site (rope.js). The real one stands there, and scrolling swaps its design. Only a
 // press goes in: it fills the screen, can be redesigned there, and turns into a phone whose orders land on the owner's
 // screen. Somebody who never writes and only scrolls sees the same thing happen to a sample business, then to others.
@@ -29,7 +30,7 @@ const cut = text => [...text].slice(0, 28).join('');
 
 // The scroll script, in screen heights. First SITES steps on the hero, each with another site in the middle. The rest is
 // there only after somebody chose a site: into it, and on to the phone. Without a choice the page simply goes on.
-const SITES = 6, STEP = .36, SWAP = SITES * STEP, OPEN = [.02, .95], MORPH = [1.2, 1.95];
+const INTRO = 1, SITES = 6, STEP = .36, SWAP = SITES * STEP, OPEN = [.02, .95], MORPH = [1.2, 1.95];
 
 export function startStage({ fields, still }) {
   const act = $('.act'), theatre = $('.theatre'), opening = $('.opening'), frame = $('.frame');
@@ -131,12 +132,12 @@ export function startStage({ fields, still }) {
     pane.animate([{ translate: back ? '0 -5%' : '0 5%' }, { translate: '0 0' }], { duration: 900, easing: 'cubic-bezier(.16,.9,.2,1)' });
   }
   /** Start the road again from here: the middle site is number one, wherever the scroll stands. */
-  const restart = () => { if (H) step = Math.min(SITES - 1, Math.floor(clamp((scrollY - actTop) / H, 0, 7) / STEP)); auto = -step; };
+  const restart = () => { if (H) step = Math.min(SITES - 1, Math.floor(clamp((scrollY - actTop) / H - INTRO, 0, 7) / STEP)); auto = -step; };
   /* ---------- the cover the visitor writes on ---------- */
   const blank = still ? null : createBlank($('.blank', theatre), { fields, frame });
   const rope = still ? null : createRope(theatre, { logo: $('.logo'), canvas: $('.rope') });
   const cover = () => { if (ask < 3) blank?.show(field); };
-  function setAsk(n) { ask = n; theatre.dataset.ask = n; $('.blank', theatre).inert = n === 3; $('#top-bar').classList.toggle('is-asking', n < 3); aimCard(); }
+  function setAsk(n) { ask = n; theatre.dataset.ask = n; $('.blank', theatre).inert = n === 3 || (n === 1 && theatre.classList.contains('is-intro')); $('#top-bar').classList.toggle('is-asking', n < 3); aimCard(); }
   /** The rope in the colours of a field: of the trade that is being written, or of the business the scroll has come to. */
   function dye() {
     if (!rope || ask === 3) return;
@@ -206,7 +207,7 @@ export function startStage({ fields, still }) {
     const ready = sample ? `אתר לדוגמה: ${shownName()}. אפשר לכתוב את השם שלכם.` : `האתר של ${name.trim()} מוכן. אפשר לגלול לעיצוב הבא, או להיכנס אליו.`;
     live.textContent = still ? ready : `${WORDS.making} ${shownName()}.`;
     if (still) { setAsk(3); frame.scrollIntoView({ block: 'center' }); return; }
-    showing = true; dye();
+    showing = true; if (way !== 1) { setWay(1); rope?.layout(); } dye();
     const words = $('.blank', theatre), plate = $('.plate', words), title = head(pane); words.inert = true;
     const arrived = Promise.race([Promise.all([blank.prepare(field), ...[...pane.querySelectorAll('img')].filter(i => i.offsetWidth).map(i => i.decode().catch(() => {}))]), rest(4500)]);
     theatre.classList.add('is-making'); $('.rope').classList.add('mk-line'); tell('open');
@@ -328,7 +329,7 @@ export function startStage({ fields, still }) {
   // The whole screen is the form: a touch anywhere on it is a touch on the line.
   $('.blank', theatre).addEventListener('click', event => { if (!event.target.closest('button, input, li')) (ask === 1 ? input : trade).focus({ preventScroll: true }); });
   $('.rename', form).addEventListener('click', () => toName());
-  $('.anew', opening).addEventListener('click', () => { if (scrollY) scrollTo(0, 0); toName(); });
+  $('.anew', opening).addEventListener('click', () => { toAsk(); toName(); });
   $('.dive', opening).addEventListener('click', () => { mount(); go(); });
   function go() {
     if (still) { frame.scrollIntoView({ block: 'center' }); return; }
@@ -342,7 +343,10 @@ export function startStage({ fields, still }) {
     if (by) design(look + +by.dataset.step, 0); else if (dot) design(look, +dot.dataset.tone);
   });
   /** Back out of the site, to the hero as it was left, with the name ready to change. */
-  const back = () => glide(place(0), 1300, () => { scrollTo(0, 0); toName(); });
+  const back = () => glide(place(0), 1300, () => { toAsk(); toName(); });
+  /** The second screen, where they write. It looks the same as the end of the hero's road, so nobody sees the jump. */
+  const askTop = () => act.offsetTop + H * INTRO, toAsk = () => { scrollTo(0, askTop()); setWay(1); };
+  $('.go-on').addEventListener('click', () => { if (still) return; glide(askTop(), 1250, () => { if (!small) input.focus({ preventScroll: true }); }); });
   $('.tools-name').addEventListener('click', back);
   $('.show-order').addEventListener('click', () => { site.open(); });
 
@@ -366,8 +370,9 @@ export function startStage({ fields, still }) {
   // H is the whole pinned screen. S is the part a phone shows while its browser bar is open.
   const probe = document.createElement('i'); probe.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh'; theatre.append(probe);
   let atDemo = false, road01 = 0, dashed = -1;
-  let actTop = 0, lastAt = -1, calm = false;
-  const place = v => act.offsetTop + H * (SWAP + v);
+  let actTop = 0, lastAt = -1, calm = false, way = 0, first = true;
+  const moved = [$('.logo'), $('.blank', theatre), $('.intro', theatre)];
+  const place = v => act.offsetTop + H * (INTRO + SWAP + v);
   let W = 0, H = 0, S = 0, small = false, p = 0, visible = true, ran = false;
   function measure() {
     actTop = act.offsetTop; calm = false; W = theatre.clientWidth; H = theatre.clientHeight; S = Math.min(H, probe.offsetHeight || H); small = W < 900;
@@ -387,8 +392,17 @@ export function startStage({ fields, still }) {
     for (const [key, v] of [['x', goal.x], ['y', goal.y], ['w', W * k], ['h', h * k]]) opening.style.setProperty(`--card-${key}`, `${v}px`);
     hall?.measure({ x: 0, y: top, w: W, h: S - top - foot }, W, H); calm = false;
   }
+  /** Where the page is between the first screen (0) and the second (1). */
+  function setWay(v) {
+    way = v; for (const el of moved) el.style.setProperty('--i', v.toFixed(4));
+    rope?.pose(v); const intro = v < .5; if (intro === first) return;
+    first = intro; theatre.classList.toggle('is-intro', intro); $('.blank', theatre).inert = intro || ask === 3; $('.intro', theatre).inert = !intro;
+  }
   function paint(force) {
-    const typing = writing() && scrollY < H * .6, at = typing ? 0 : clamp((scrollY - actTop) / H, 0, 7);
+    // between the two screens: the scroll pulls the thread from above the logo down into the line
+    const y = (scrollY - actTop) / H, to = ask > 1 || typed || sample || writing() ? 1 : smooth(span(y, .05, .8));
+    if (way !== to) setWay(force || Math.abs(to - way) < .002 ? to : way + (to - way) * .24);
+    const typing = writing() && y < INTRO + .6, at = typing ? 0 : clamp(y - INTRO, 0, 7);
     // nothing moved since the last frame: nothing to write, and the browser has nothing to lay out
     if (!force && at === lastAt && calm) return;
     lastAt = at;
@@ -432,6 +446,7 @@ export function startStage({ fields, still }) {
     calm = !moving && p === target && Math.abs(Math.min(at, SWAP) - road01) < .0005;
   }
   let near01 = 0, lit = null, skip = false;
+
   function pick() { picked = true; locked = true; act.classList.add('is-picked'); }
   function tick(now) {
     silk?.to(near01, visible && opened < 1 && ask === 3);
