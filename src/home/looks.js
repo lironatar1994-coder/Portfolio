@@ -2,13 +2,13 @@
 // every business gets six different sites from the same name, photos, prices and ordering flow.
 // A look is { id, label, html(kit), css }. Colouring 0 wears the field's own colours, 1 and 2 belong to the look.
 import { ads } from './ads.js';
-import { esc, shekel, icon, nextDays } from './site-core.js';
+import { esc, shekel, icon, nextDays, priceOf } from './site-core.js';
 
 const photo = (kit, n, cls = '', big = false) => {
   const src = n ? kit.pics[(n - 1) % kit.pics.length] : kit.hero;
   return n ? `<img class="${cls}" src="${src}" width="600" height="600" alt="">` : `<img class="${cls}" src="${src}" srcset="${src.replace('.webp', '-800.webp')} 800w, ${src} 1600w" sizes="${big ? '100vw' : '60vw'}" width="1600" height="1067" alt="">`;
 };
-const price = it => it.price ? `${it.from ? 'מ־' : ''}${shekel(it.price)}` : it.tag || '';
+const price = it => it.price ? priceOf(it) : it.tag || '';
 const first = it => it.name.split(',')[0];
 
 const list = [
@@ -104,6 +104,7 @@ const list = [
 .l-cover .co-lines b{font:700 clamp(24px,2.7cqw,42px)/1 'Frank Ruhl Libre Site',serif;letter-spacing:-.025em}
 .l-cover .co-lines span{margin-top:5px;font-size:clamp(15px,1.25cqw,18px)}
 .l-cover .co-lines em{font-style:normal;font-weight:700;font-size:clamp(16px,1.3cqw,20px);color:color-mix(in srgb,var(--h) 86%,var(--i))}
+.l-cover.t-0 .co-lines em{color:var(--d,color-mix(in srgb,var(--h) 86%,var(--i)))}
 .l-cover .co-go{position:absolute;left:5.4cqw;top:calc(34cqh + 60px + 4cqh);display:grid;place-items:center;width:clamp(116px,11.5cqw,172px);aspect-ratio:1;border-radius:50%;background:var(--h);color:var(--hk);text-align:center;font:700 clamp(19px,1.75cqw,27px)/1.05 'Frank Ruhl Libre Site',serif;transform:rotate(-11deg);transition:transform .4s cubic-bezier(.2,.9,.25,1)}
 .l-cover .co-go:hover{transform:rotate(0) scale(1.05)}
 .l-cover .co-go span{max-width:6em}
@@ -212,4 +213,4 @@ export function lookHtml(look, tone, f, name) {
 /** The two colours that stand for a colouring in the tools bar. */
 export const toneOf = (look, tone, f) => list[look - 1]?.tones[tone] || [ads[f.id].bg, ads[f.id].fg];
 export const lookClass = (look, tone) => `site l-${list[look - 1].id} t-${tone}`;
-export const lookVars = f => `;--c:${ads[f.id].bg};--k:${ads[f.id].fg}`;
+export const lookVars = f => `;--c:${ads[f.id].bg};--k:${ads[f.id].fg}${f.deep ? `;--d:${f.deep}` : ''}`;

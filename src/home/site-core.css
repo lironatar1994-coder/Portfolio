@@ -44,3 +44,5 @@
   @keyframes flow-side{from{transform:translateX(-101%)}}
 }
 @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+
+.site .per{display:inline;font-size:.8em;font-weight:400;opacity:1}

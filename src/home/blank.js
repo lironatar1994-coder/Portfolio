@@ -131,14 +131,14 @@ export function createBlank(root, { fields }) {
   async function make(ms, arrived) {
     busy++; root.classList.add('is-making');
     const plate = top, word = plate.querySelector('.pl-name'), q = plate.querySelector('.pl-q1'), a = glyphs(word.lastChild), line = document.createElement('i');
-    q.textContent = WORDS.making; word.classList.add('is-away'); plate.classList.remove('is-signed', 'is-asking'); set(plate);
+    q.textContent = WORDS.making; word.classList.add('is-away'); plate.classList.remove('is-signed', 'is-asking'); plate.classList.add('is-made'); set(plate);
     line.className = 'mk-line'; line.append(document.createElement('i')); plate.append(line);
     const fill = line.firstChild, draw = (from, to, time, easing) => fill.animate([{ transform: `scaleX(${from})` }, { transform: `scaleX(${to})` }], { duration: time, easing, fill: 'forwards' }).finished.catch(() => {});
     fly(a, glyphs(word.lastChild), plate, { ms: 430, gap: 14 }).then(clear => { word.classList.remove('is-away'); clear(); });
     await draw(0, .86, ms, 'cubic-bezier(.3,.1,.3,1)'); await arrived; await draw(.86, 1, 170, 'ease-out');
     busy--;
   }
-  function made() { root.classList.remove('is-making'); root.querySelectorAll('.mk-line').forEach(el => el.remove()); root.querySelectorAll('.pl-q1').forEach(el => { el.textContent = WORDS.name; }); }
+  function made() { root.classList.remove('is-making'); root.querySelectorAll('.is-made').forEach(el => el.classList.remove('is-made')); root.querySelectorAll('.mk-line').forEach(el => el.remove()); root.querySelectorAll('.pl-q1').forEach(el => { el.textContent = WORDS.name; }); }
   function toName() { ask = 1; const p = top; p.classList.remove('is-signed', 'is-asking'); write({}); }
 
   return { prepare, show, write, measure, toField, toName, make, made, glyphs, fly, thread, sign: () => top.querySelector('.pl-name').lastChild, get id() { return id; }, get ask() { return ask; }, set ask(n) { ask = n; top.classList.toggle('is-signed', n > 1); top.classList.toggle('is-asking', n > 1); write({}); }, get busy() { return busy > 0; } };

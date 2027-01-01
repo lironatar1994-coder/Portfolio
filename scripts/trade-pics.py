@@ -31,6 +31,16 @@ def sign(im):
         return sorted(ends)[len(ends) // 2]
     rows, cols = range(-16, 17, 4), range(-60, 61, 12)
     return [round(run(-1, 0, rows) / 256, 3), round(run(0, -1, cols) / 384, 3), round(run(1, 0, rows) / 256, 3), round(run(0, 1, cols) / 384, 3)], c
+# Where a blank sign stayed part of the wide scene, a point inside it: the name is set there too.
+MARKS = {'moving': (.31, .17), 'swim': (.28, .53), 'wine': (.28, .34)}
+def mark(im, seed):
+    s = im.resize((384, 256), Image.BOX); px = s.load(); at = (int(seed[0] * 384), int(seed[1] * 256)); c = px[at]; seen, todo = {at}, [at]
+    while todo:
+        x, y = todo.pop()
+        for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= p[0] < 384 and 0 <= p[1] < 256 and p not in seen and sum(abs(a - b) for a, b in zip(px[p], c)) < 60: seen.add(p); todo.append(p)
+    n = len(seen); xs, ys = sorted(p[0] for p in seen), sorted(p[1] for p in seen); a, b = int(n * .004), int(n * .996) - 1
+    return [round(xs[a] / 384, 3), round(ys[a] / 256, 3), round((xs[b] + 1) / 384, 3), round((ys[b] + 1) / 256, 3)]
 def calm(im, wall):
     """The colour the lower part dissolves into, under the prices: its own when it is quiet, the wall's when a lot happens there."""
     w, h = im.size; s = im.crop((int(.1 * w), int(.76 * h), int(.9 * w), int(.98 * h))).resize((24, 10), Image.BOX); own = mean(im, (.1, .76, .9, .98)); px = [s.getpixel((x, y)) for x in range(24) for y in range(10)]
@@ -51,16 +61,19 @@ def make(t):
     if t['place'] == 'object': box, face = sign(art)
     paper, black = (255, 250, 243), (22, 14, 12)
     under = lambda c: paper if contrast(paper, c) > contrast(black, c) else black
-    notes = [f'{n} {contrast(ink, c):.1f}' for n, c in (('name', face), ('wall', wall), ('side', side)) if contrast(ink, c) < 4.5]
+    notes = [f'{n} {contrast(ink, c):.1f}' for n, c in (('name', face), ('wall', wall), ('side', side)) if contrast(ink, c) < 3.9]
     if box and not (.06 < box[0] < .2 and .8 < box[2] < .94 and box[3] - box[1] > .13): notes.append(f'sign {box}')
     if notes: print(i, '|', ', '.join(notes))
     out = {'id': i, 'base': base[i], 'label': t['label'], 'words': t['words'], 'demo': t['demo'], 'line': t['line'], 'ad': t['ad'], 'go': t['go'], 'ask': t['ask'],
            'items': [[x['name'], x['note'], x['price'] or 0, 1 if x['from'] else 0] for x in t['items']], 'font': t['font'], 'mid': 1 if t['align'] == 'center' else 0,
            'wall': hexed(wall), 'ink': t['ink'].lower(), 'go1': t['accent'].lower(), 'go2': t['onAccent'].lower(), 'low': hexed(low), 'text': hexed(under(low)), 'side': hexed(side)}
     # Over the plain wall of the other two places the ink may need help; then the lighter or darker of the two papers is used.
-    if contrast(ink, wall) < 4.5: out['onWall'] = hexed(under(wall))
-    if contrast(ink, side) < 4.5: out['onSide'] = hexed(under(side))
+    if contrast(ink, wall) < 3.9: out['onWall'] = hexed(under(wall))
+    if contrast(ink, side) < 3.9: out['onSide'] = hexed(under(side))
     if box: out['sign'] = box
+    if i in MARKS: out['mark'] = mark(wide, MARKS[i])
+    # A colour of its own that can be read on white paper
+    out['deep'] = next((hexed(c) for c in (wall, rgb(t['accent']), rgb(t['onAccent']), ink) if contrast(c, (247, 244, 240)) >= 4.5), '#17120f')
     return out
 with ThreadPoolExecutor(8) as pool: done = [x for x in pool.map(make, trades) if x]
 line = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))

@@ -34,7 +34,7 @@ test('a typed name becomes a working site, and its order reaches the owner and c
   const problems = watch(page);
   await open(page, '/');
   await answer(page, 'ברק שיפוצים');
-  await expect(page.locator('#tools-field')).toHaveValue('build');
+  await expect(page.locator('#tools-field')).toHaveValue('renovation');
   await goIn(page);
   await toDemo(page);
   await expect(page.locator('.theatre')).toHaveClass(/is-demo/);
@@ -193,7 +193,7 @@ test('the name, then the field in their own words, and then the scroll shows onl
     looks.add(await mine(page).getAttribute('class'));
   }
   expect(looks.size).toBe(3);
-  await expect(page.locator('#tools-field')).toHaveValue('service');
+  await expect(page.locator('#tools-field')).toHaveValue('electrician');
   expect(decodeURIComponent(await page.locator('.fin-go').getAttribute('href'))).toContain('חשמלאי');
 });
 

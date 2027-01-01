@@ -5,6 +5,8 @@ import { lookHtml, lookClass, lookVars, lookCss } from './looks.js';
 
 export const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const shekel = n => `${Number(n).toLocaleString('he-IL')} ₪`;
+/** What something costs, as people read it: from how much, and for what (a guest, a night, a square metre). */
+export const priceOf = it => `${it.from ? 'מ־' : ''}${shekel(it.price)}${it.unit ? ` <small class="per">${it.unit}</small>` : ''}`;
 export const icon = {
   close: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
@@ -123,7 +125,7 @@ export function mountSite(root, fields, { onOrder = () => {}, onStep = () => {} 
     if (step === 'pick') {
       el.innerHTML = `${head(f.title)}<ul class="flow-items" role="list">${f.items.map((it, i) => {
         const q = picked.get(i) || 0;
-        return `<li><button type="button" class="flow-item${q ? ' is-on' : ''}" data-pick="${i}" aria-pressed="${!!q}">${it.img ? `<img src="${it.img}" width="56" height="56" alt="" loading="lazy" decoding="async">` : ''}<span><b>${it.name}</b>${it.note ? `<small>${it.note}</small>` : ''}</span><em>${it.price ? `${it.from ? 'מ־' : ''}${shekel(it.price)}` : it.tag || ''}</em><i>${q ? (f.multi && q > 1 ? q : icon.check) : icon.plus}</i></button></li>`;
+        return `<li><button type="button" class="flow-item${q ? ' is-on' : ''}" data-pick="${i}" aria-pressed="${!!q}">${it.img ? `<img src="${it.img}" width="56" height="56" alt="" loading="lazy" decoding="async">` : ''}<span><b>${it.name}</b>${it.note ? `<small>${it.note}</small>` : ''}</span><em>${it.price ? priceOf(it) : it.tag || ''}</em><i>${q ? (f.multi && q > 1 ? q : icon.check) : icon.plus}</i></button></li>`;
       }).join('')}</ul><button type="button" class="flow-go" data-go="when"${picked.size ? '' : ' disabled'}>${f.next || 'המשך'}${total() && f.multi ? ` · ${shekel(total())}` : ''}</button>`;
     } else if (step === 'when') {
       el.innerHTML = `${head(f.when.title, true)}<div class="flow-when">${whenList().map(o => { const v = typeof o === 'string' ? { label: o } : o; const value = v.short ? `${v.label} ${v.short}` : v.label; return `<button type="button" class="flow-slot${when === value ? ' is-on' : ''}" data-when="${esc(value)}" aria-pressed="${when === value}"><b>${v.label}</b>${v.short ? `<small>${v.short}</small>` : ''}</button>`; }).join('')}</div><button type="button" class="flow-go" data-go="send"${when ? '' : ' disabled'}>${f.cta}</button>`;

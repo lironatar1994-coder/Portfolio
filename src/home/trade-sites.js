@@ -6,6 +6,7 @@ import data from './trade-data.js';
 import { ads } from './ads.js';
 import { words } from './automations.js';
 import { PLATES } from './plates.js';
+import { priceOf } from './site-core.js';
 
 /* ---------- ways of working: who comes to whom, and when ---------- */
 const title = o => o.title;
@@ -25,12 +26,15 @@ for (const [name, ids] of Object.entries({
   date: 'catering makeup photographer dj parties band tours rental', night: 'cabin hotel',
 })) for (const id of ids.split(' ')) way[id] = name;
 
+// A price for one guest, one night or one square metre says so wherever it stands: a whole flat does not cost 2,500.
+const unit = note => note.match(/(?<=^|מחיר |\s)(לסועד|לאורח|לקילו|לאדם|למ״ר|למטר|למארז|ליום|ללילה|לביקור)(?=[\s,]|$)/)?.[1] || (/(^|, )לחודש(,|$)/.test(note) ? 'לחודש' : /^לילה לזוג/.test(note) ? 'ללילה' : '');
+
 /* ---------- the site itself ---------- */
-// family, weight, the average width of a letter and the line height that sits well
-const faces = { Karantina: [700, .37, .8], 'Suez One': [400, .58, .98], 'Secular One': [400, .56, .98], 'Varela Round': [400, .58, 1], Rubik: [700, .58, .94], 'Frank Ruhl Libre': [700, .54, .92], 'David Libre': [700, .5, .9], Bellefair: [400, .46, .9], Alef: [700, .55, .98], 'Miriam Libre': [700, .57, .98], 'Noto Serif Hebrew': [700, .6, 1.02] };
+// weight, the line height that sits well, and how wide a letter runs: in a whole name, and in one wide word. Measured.
+const faces = { Karantina: [700, 0.8, 0.326, 0.349], 'Suez One': [400, 0.98, 0.474, 0.524], 'Secular One': [400, 0.98, 0.479, 0.531], 'Varela Round': [400, 1, 0.536, 0.574], Rubik: [700, 0.94, 0.516, 0.577], 'Frank Ruhl Libre': [700, 0.92, 0.435, 0.478], 'David Libre': [700, 0.9, 0.48, 0.541], Bellefair: [400, 0.9, 0.367, 0.392], Alef: [700, 0.98, 0.505, 0.54], 'Miriam Libre': [700, 0.98, 0.515, 0.551], 'Noto Serif Hebrew': [700, 1.02, 0.497, 0.54] };
 const pic = (id, what, n = '') => `/images/gen/${id}-${what}${n}.webp`;
-const html = ({ name, shekel, f }) => {
-  const price = it => it.price ? `${it.from ? 'מ־' : ''}${shekel(it.price)}` : '', it = f.flow.items;
+const html = ({ name, f }) => {
+  const price = x => x.price ? priceOf(x) : '', it = f.flow.items;
   const one = (x, i, thumb) => `<li><button type="button" data-open="${i}">${thumb ? `<img src="${x.img}" width="480" height="480" alt="">` : ''}<b>${x.name}</b><em>${price(x)}</em></button></li>`;
   const foot = [
     () => `<ul class="tr-items" role="list">${it.map((x, i) => one(x, i)).join('')}</ul>`,
@@ -39,7 +43,7 @@ const html = ({ name, shekel, f }) => {
     () => `<ul class="tr-items" role="list">${it.slice(0, 3).map((x, i) => one(x, i)).join('')}</ul>`,
   ][f.foot]();
   return `<div class="tr-art"><img class="tr-wide" src="${pic(f.id, 'hero')}" srcset="${pic(f.id, 'hero-800')} 800w, ${pic(f.id, 'hero')} 1536w" sizes="100vw" width="1536" height="1024" alt="" loading="lazy"><img class="tr-tall" src="${pic(f.id, 'art')}" srcset="${pic(f.id, 'art-800')} 800w, ${pic(f.id, 'art')} 1024w" sizes="520px" width="1024" height="1536" alt="" loading="lazy"></div>
-    <div class="tr-name"><h2>${name}</h2><p class="tr-line">${f.line}</p></div>
+    ${f.mark ? `<b class="tr-mark" aria-hidden="true">${name}</b>` : ''}<div class="tr-name"><h2>${name}</h2><p class="tr-line">${f.line}</p></div>
     <div class="tr-foot">${foot}<button type="button" class="tr-go" data-open="">${f.go}</button></div>`;
 };
 const face = (family, file, weight) => `@font-face{font-family:'${family}';src:url(/fonts/${file}.woff2) format('woff2');font-weight:${weight};font-display:swap}`;
@@ -50,10 +54,12 @@ ${[['Karantina', 'sites/karantina-700', 700], ['Suez One', 'sites/suez-one-400',
 .s-trade .tr-art img{position:absolute}
 .s-trade .tr-wide{inset:0;width:100%;height:100%;object-fit:cover;object-position:0 46%}
 .s-trade .tr-tall{display:none}
+/* a sign that is part of the wide scene carries the name as well: the same sum the browser does for the picture behind it */
+.s-trade .tr-mark{--iw:max(100cqw,150cqh);--mw:calc((var(--mx1) - var(--mx0))*var(--iw));--mh:calc((var(--my1) - var(--my0))*var(--iw)/1.5);position:absolute;left:calc(var(--mx0)*var(--iw));top:calc((100cqh - var(--iw)/1.5)*.46 + var(--my0)*var(--iw)/1.5);width:var(--mw);height:var(--mh);display:grid;place-items:center;font:var(--tw) min(calc(var(--mw)*.86/(var(--len) + .4)/var(--cw)),calc(var(--mh)*.66))/1 var(--tf),var(--head);letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
 /* --w and --h are the room for the name; it takes the largest size at which it fits on one, two or three lines */
 .s-trade .tr-name{position:absolute;right:5cqw;top:10cqh;display:grid;gap:2.6cqh;width:var(--w);color:var(--onside)}
 .s-trade h2{width:100%;font-family:var(--tf),var(--head);font-weight:var(--tw);line-height:var(--lh);letter-spacing:-.02em;text-wrap:balance;
-  font-size:min(calc(var(--w)/(var(--word) + .4)/var(--cw)),calc(var(--h)/var(--lh)),var(--max),max(calc(var(--w)/(var(--len) + .4)/var(--cw)),min(calc(var(--h)/2/var(--lh)),calc(var(--w)*2/(var(--len) + 4)/var(--cw))),min(calc(var(--h)/3/var(--lh)),calc(var(--w)*3/(var(--len) + 9)/var(--cw)))))}
+  font-size:min(calc(var(--w)/(var(--word) + .4)/var(--cw1)),calc(var(--h)/var(--lh)),var(--max),max(calc(var(--w)/(var(--len) + .4)/var(--cw)),min(calc(var(--h)/2/var(--lh)),calc(var(--w)*2/(var(--len) + 4)/var(--cw))),min(calc(var(--h)/3/var(--lh)),calc(var(--w)*3/(var(--len) + 9)/var(--cw)))))}
 /* the site is the container itself, so what the sizes hang on is set on its children */
 .s-trade>*{--w:36cqw;--h:42cqh;--max:17cqw}
 .s-trade .tr-line{font-weight:600;font-size:clamp(19px,2cqw,30px);line-height:1.25}
@@ -70,7 +76,7 @@ ${[['Karantina', 'sites/karantina-700', 700], ['Suez One', 'sites/suez-one-400',
 .s-trade.is-mid :is(.tr-name,.tr-line,h2){text-align:center}.s-trade.is-mid .tr-go{justify-self:center}
 @container site (max-width:700px) or (max-aspect-ratio:1/1){
   .s-trade>*{--w:calc(100cqw - 40px);--h:30cqh;--max:34cqw}
-  .s-trade .tr-wide{display:none}
+  .s-trade :is(.tr-wide,.tr-mark){display:none}
   .s-trade .tr-tall{display:block;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
   .s-trade .tr-art::after{content:'';position:absolute;inset:auto 0 0;height:41%;background:linear-gradient(transparent,color-mix(in srgb,var(--low) 52%,transparent) 36%,color-mix(in srgb,var(--low) 90%,transparent) 72%,var(--low))}
   .s-trade .tr-name{right:20px;top:max(24px,4.4cqh);gap:1.5cqh;color:var(--ink)}
@@ -87,11 +93,11 @@ ${[['Karantina', 'sites/karantina-700', 700], ['Suez One', 'sites/suez-one-400',
   .s-trade.foot-3 .tr-items{grid-template-columns:repeat(3,1fr);gap:8px}
   .s-trade.foot-3 .tr-items button{flex-direction:column;justify-content:center;gap:2px;min-height:62px;border:0;border-radius:12px;background:color-mix(in srgb,var(--text) 11%,transparent);font-size:14.5px;line-height:1.15;text-align:center;padding:4px}
   /* a blank sign: the picture hangs from the top, a little wider than the screen, and the name is set exactly on the sign */
-  .s-trade.has-sign>*{--aw:max(112cqw,54cqh);--w:calc((var(--x1) - var(--x0))*var(--aw)*.88);--h:calc((var(--y1) - var(--y0))*var(--aw)*1.5*.78)}
+  .s-trade.has-sign>*{--aw:max(112cqw,54cqh);--w:calc((var(--x1) - var(--x0))*var(--aw)*.88);--h:calc((var(--y1) - var(--y0))*var(--aw)*1.5*.84)}
   .s-trade.has-sign .tr-tall{inset:0 auto auto 50%;width:var(--aw);height:calc(var(--aw)*1.5);translate:-50% 0}
   .s-trade.has-sign .tr-art{background:var(--low)}
   .s-trade.has-sign .tr-tall{-webkit-mask:linear-gradient(#000 74%,transparent 98%);mask:linear-gradient(#000 74%,transparent 98%)}
-  .s-trade.has-sign .tr-name{height:var(--h);right:calc(50cqw - (var(--x1) - .5)*var(--aw) + (var(--x1) - var(--x0))*var(--aw)*.06);top:calc(var(--y0)*var(--aw)*1.5 + (var(--y1) - var(--y0))*var(--aw)*1.5*.11);align-content:center}
+  .s-trade.has-sign .tr-name{height:var(--h);right:calc(50cqw - (var(--x1) - .5)*var(--aw) + (var(--x1) - var(--x0))*var(--aw)*.06);top:calc(var(--y0)*var(--aw)*1.5 + (var(--y1) - var(--y0))*var(--aw)*1.5*.08);align-content:center}
   .s-trade.has-sign h2{text-align:center}
   .s-trade.has-sign .tr-line{display:none}
 }
@@ -103,12 +109,12 @@ ${[['Karantina', 'sites/karantina-700', 700], ['Suez One', 'sites/suez-one-400',
 export function addTrades(fields) {
   data.forEach((t, n) => {
     if (fields[t.id]) return;
-    const { flow, owner } = ways[way[t.id] || 'visit'](fields), items = t.items.map(([name, note, price, from], k) => ({ name, note, price, from: !!from, img: pic(t.id, 'items', `-${k + 1}`) }));
-    const [weight, width, lh] = faces[t.font], foot = n % 4, s = t.sign, onWall = t.onWall || t.ink, onSide = t.onSide || onWall;
+    const { flow, owner } = ways[way[t.id] || 'visit'](fields), items = t.items.map(([name, note, price, from], k) => ({ name, note, price, from: !!from, unit: unit(note), img: pic(t.id, 'items', `-${k + 1}`) }));
+    const [weight, lh, width, wide] = faces[t.font], foot = n % 4, s = t.sign, onWall = t.onWall || t.ink, onSide = t.onSide || onWall;
     fields[t.id] = {
-      id: t.id, base: t.base, label: t.label, demo: t.demo, line: t.line, go: t.go, foot, html, css, wear: 'trade',
+      id: t.id, base: t.base, mark: t.mark, deep: t.deep, label: t.label, demo: t.demo, line: t.line, go: t.go, foot, html, css, wear: 'trade',
       cls: `s-trade foot-${foot}${t.mid ? ' is-mid' : ''}${s ? ' has-sign' : ''}`,
-      vars: `;--wall:${t.wall};--ink:${t.ink};--onwall:${onWall};--onside:${onSide};--low:${t.low};--text:${t.text};--go1:${t.go1};--go2:${t.go2};--tf:'${t.font}';--ff:${t.font === 'Karantina' || t.font === 'Bellefair' ? 'var(--head)' : `'${t.font}'`};--tw:${weight};--cw:${width};--lh:${lh};--round:${[0, 99, 14, 4][(n * 3 + 1) % 4]}px${s ? `;--x0:${s[0]};--y0:${s[1]};--x1:${s[2]};--y1:${s[3]}` : ''}`,
+      vars: `;--wall:${t.wall};--ink:${t.ink};--onwall:${onWall};--onside:${onSide};--low:${t.low};--text:${t.text};--go1:${t.go1};--go2:${t.go2};--tf:'${t.font}';--ff:${t.font === 'Karantina' || t.font === 'Bellefair' ? 'var(--head)' : `'${t.font}'`};--tw:${weight};--cw:${width};--cw1:${wide};--lh:${lh};--round:${[0, 99, 14, 4][(n * 3 + 1) % 4]}px${s ? `;--x0:${s[0]};--y0:${s[1]};--x1:${s[2]};--y1:${s[3]}` : ''}${t.mark ? t.mark.map((v, k) => `;--m${['x0', 'y0', 'x1', 'y1'][k]}:${v}`).join('') : ''}`,
       flow: { ...flow, title: t.ask, items },
       owner: { ...owner, earlier: [['נועה', items[0].name, '09:15', items[0].price], ['איתי', items[1].name, '10:40', items[1].price]] },
     };

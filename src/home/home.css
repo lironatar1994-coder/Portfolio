@@ -152,7 +152,7 @@ h1,h2{font-family:var(--head);font-weight:700;letter-spacing:-.035em;line-height
 .is-turning .rename{opacity:0}
 /* building: the name is back on its line, and the thread under it is drawn from the right as the pictures arrive */
 .is-making :is(.asked,.pen,.next,.rename,#trade-list){visibility:hidden!important}
-.is-making .pl-q1{opacity:1!important;transition-duration:.35s}
+.plate.is-made .pl-q1{opacity:1!important;transition-duration:.35s}
 .mk-line{position:absolute;z-index:1;left:0;right:var(--pad);top:184px;height:5px;border-radius:3px 0 0 3px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
 .mk-line i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#8f0c12,#d5191b 30%,#ff4536);box-shadow:0 0 22px rgb(255 69 54/.8);transform-origin:100% 50%;transform:scaleX(0)}
 #trade-list{position:absolute;z-index:5;top:206px;inset-inline:0;max-height:min(224px,calc(100% - 206px));overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 46px;background:linear-gradient(var(--top) calc(100% - 46px),transparent);scrollbar-width:none}
